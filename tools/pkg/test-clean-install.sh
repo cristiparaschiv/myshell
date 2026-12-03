@@ -8,15 +8,25 @@ R="${ROOT_DIR:-/var/tmp/myshell-clean}"
 MIRROR="${MIRROR:-http://deb.debian.org/debian}"
 command -v debootstrap >/dev/null || sudo apt-get install -y -qq debootstrap >/dev/null
 
+# Unmount only what's below $R. The mounts are made "slave" right after
+# mounting, so unmounting them can never propagate back to the host's /dev,
+# /sys (cgroups!) or /dev/pts -- a shared rbind would.
 cleanup() {
-  for m in srv/myshell proc sys dev/pts dev; do sudo umount -l "$R/$m" 2>/dev/null || true; done
+  [ -d "$R" ] || return 0
+  findmnt -rn -o TARGET | grep "^$R/" | sort -r | while read -r m; do
+    sudo umount "$m" 2>/dev/null || sudo umount -l "$m" 2>/dev/null || true
+  done
 }
 trap cleanup EXIT
 cleanup; sudo rm -rf "$R"
 echo "== debootstrap (minimal trixie)"
 sudo debootstrap --variant=minbase --include=ca-certificates trixie "$R" "$MIRROR" >/dev/null
-sudo mount -t proc proc "$R/proc"; sudo mount --rbind /sys "$R/sys"; sudo mount --rbind /dev "$R/dev"
-sudo mkdir -p "$R/srv/myshell"; sudo mount --bind /srv/myshell "$R/srv/myshell"
+sudo mount -t proc proc "$R/proc"
+sudo mount --rbind /sys "$R/sys"; sudo mount --make-rslave "$R/sys"
+sudo mount --rbind /dev "$R/dev"; sudo mount --make-rslave "$R/dev"
+sudo mkdir -p "$R/srv/myshell"; sudo mount --bind /srv/myshell "$R/srv/myshell"; sudo mount --make-slave "$R/srv/myshell"
+# Refuse to continue if the host lost anything (guards this script itself).
+host_ok() { for m in /dev/pts /dev/shm /sys/fs/cgroup; do findmnt -n --mountpoint "$m" >/dev/null || return 1; done; }
 # Like an installer: no services start inside the target.
 printf '#!/bin/sh\nexit 101\n' | sudo tee "$R/usr/sbin/policy-rc.d" >/dev/null; sudo chmod +x "$R/usr/sbin/policy-rc.d"
 chr() { sudo chroot "$R" env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 "$@"; }
@@ -65,4 +75,6 @@ check "no myshell diversions left"       "! chr dpkg-divert --list | grep -q mys
 check "greetd config back to greetd's"    "grep -q 'agreety' $R/etc/greetd/config.toml"
 check "foot config back to foot's"        "chr dpkg -s foot >/dev/null && [ -f $R/etc/xdg/foot/foot.ini ] && ! grep -q 'myshell' $R/etc/xdg/foot/foot.ini"
 check "Nautilus launcher back"            "[ -e $R/usr/share/applications/org.gnome.Nautilus.desktop ]"
+cleanup
+host_ok || { echo "HOST MOUNTS DAMAGED -- reboot required"; exit 2; }
 [ $fail = 0 ] && echo "CLEAN INSTALL TEST PASSED" || { echo "CLEAN INSTALL TEST FAILED (log: /tmp/clean-install.log, root: $R)"; trap - EXIT; cleanup; exit 1; }
