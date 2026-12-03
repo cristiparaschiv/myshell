@@ -32,6 +32,17 @@ for role in "$@"; do
     all)
       # myshell-desktop's niri config is generated from niri's default config.
       [ -d "$SRC/niri" ] || git clone -q --depth 1 --branch "v$NIRI_VERSION" https://github.com/YaLTeR/niri "$SRC/niri"
+      # ...and validated with the niri we ship: the one just built, else the published one.
+      if ! command -v niri >/dev/null; then
+        nd=$(mktemp -d); deb=$(ls "${OUT:-$HOME/myshell-dist/pool}"/niri_*_"$ARCH".deb 2>/dev/null | head -1)
+        if [ -z "$deb" ]; then
+          deb="$nd/niri.deb"
+          curl -fsS -o "$deb" "${MYSHELL_REPO_URI%/}/$(printf '%s\n\n' "$published" | awk -v a="$ARCH" '
+            /^Package:/ {pk=$2} /^Architecture:/ {ar=$2} /^Filename:/ {fn=$2}
+            /^$/ { if (pk == "niri" && ar == a) print fn; pk = ar = fn = "" }' | tail -1)"
+        fi
+        dpkg-deb -x "$deb" "$nd/root"; export NIRI_BIN="$nd/root/usr/bin/niri"
+      fi
       bash build-myshell.sh
       build icons myshell-icon-themes "$ICONS_VERSION" all ;;
     *) echo "unknown role: $role" >&2; exit 1 ;;

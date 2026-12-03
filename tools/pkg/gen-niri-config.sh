@@ -44,4 +44,5 @@ for marker in 'scripts/myshell-session.sh' '"lock" "lock"' 'skip-at-startup  // 
               'prefer-no-csd  // myshell' '"launcher" "toggle"' 'active-color "#9fb4ff"' '"clipboard" "toggle"' 'Mod+Shift+S' '"shortcuts" "toggle"'; do
   grep -qF "$marker" "$OUT" || { echo "niri config patch failed: $marker"; exit 1; }
 done
-niri validate -c "$OUT" >/dev/null 2>&1 || { niri validate -c "$OUT"; exit 1; }
+NIRI_BIN="${NIRI_BIN:-niri}"   # the niri that will run this config
+"$NIRI_BIN" validate -c "$OUT" >/dev/null 2>&1 || { "$NIRI_BIN" validate -c "$OUT"; exit 1; }
