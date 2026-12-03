@@ -19,7 +19,11 @@ import "components"
 ShellRoot {
     id: root
     Component.onCompleted: {
-        recordLockState();
+        // The first record comes from the same input as the lock's initial
+        // state (how the session started), NOT from lock.locked: when this
+        // runs, the lock object's binding may not be applied yet, and writing
+        // "unlocked" for a locked session would let a crash skip the password.
+        lockStateFile.setText(cameFromGreeter ? "unlocked\n" : "locked\n");
         // Keep per-user app config (Thunar actions/shortcuts) in line with the shell's defaults.
         Quickshell.execDetached(["python3", "-I", Quickshell.shellDir + "/scripts/sync-user-config.py"]);
     }
@@ -34,6 +38,9 @@ ShellRoot {
         printErrors: false
     }
     function recordLockState() { lockStateFile.setText(lock.locked ? "locked\n" : "unlocked\n"); }
+    // Every later change, whatever causes it.
+    readonly property bool sessionLocked: lock.locked
+    onSessionLockedChanged: recordLockState()
 
     readonly property bool cameFromGreeter: Quickshell.env("MYSHELL_UNLOCKED") === "1"
     readonly property string userName: Quickshell.env("USER") || ""

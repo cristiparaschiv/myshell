@@ -20,6 +20,13 @@ printf 'output * resolution 1920x1200\n' > "$T/sway.conf"
 cat > "$T/inner.sh" <<'INNER'
 #!/bin/sh
 QML="$SRC/shell.qml"
+mkdir -p "$XDG_RUNTIME_DIR/myshell"
+# The supervisor trusts this file after a crash: it must never say "unlocked"
+# while the session is locked.
+check_lockstate() {
+  got=$(cat "$XDG_RUNTIME_DIR/myshell/lockstate" 2>/dev/null)
+  [ "$got" = "$1" ] || echo "LOCKSTATE WRONG: expected $1, file says '$got'" >> "$T/lockstate.err"
+}
 q() { quickshell ipc -p "$QML" call "$@" >/dev/null 2>&1; sleep 0.7; }
 sway -c "$T/sway.conf" >"$T/sway.log" 2>&1 &
 i=0; while [ ! -S "$XDG_RUNTIME_DIR/wayland-1" ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i+1)); done
@@ -42,11 +49,12 @@ q quicklook preview /etc/os-release; q quicklook close
 q osd volumeUp
 s=0; while [ $s -lt 7 ]; do q setup goTo $s; s=$((s + 1)); done
 grim "$T/setup.png" 2>/dev/null
-sleep 1
+check_lockstate unlocked
+q lock lock; sleep 1.5; check_lockstate locked
 kill $pid; wait $pid 2>/dev/null
 # Locked start (boot path) last: once a locked shell exits, the compositor
 # stays locked (red), so nothing after it would be visible.
-run 0; grim "$T/locked.png" 2>/dev/null
+run 0; grim "$T/locked.png" 2>/dev/null; check_lockstate locked
 q lock isLocked; kill $pid; wait $pid 2>/dev/null
 INNER
 
@@ -61,6 +69,7 @@ errs=$(for f in "$T"/run/quickshell/by-id/*/log.qslog; do quickshell log "$f" 2>
   grep -E "ERROR|WARN|TypeError|ReferenceError|is not a function|Cannot read|Binding loop|Unable to assign|is not defined|unavailable" |
   grep -vE "AccountsService|bluez|org\.freedesktop\.(UPower|NetworkManager|login1|PolicyKit)|polkit|Polkit|niri|NIRI_SOCKET|pixel ratio|dropped operation|BackgroundEffect|background.effect|Pipewire|pipewire|StatusNotifier|org\.kde|Failed to connect|No such file|hyprland|session lock is not|idle|Could not load icon|qt\.svg" |
   sed 's/\x1b\[[0-9;]*m//g' | sort | uniq -c | sort -rn)
+[ -s "$T/lockstate.err" ] && errs=$(printf '%s\n%s' "$errs" "$(cat "$T/lockstate.err")")
 if [ -n "$errs" ]; then
   echo "SMOKE TEST FAILED:"; echo "$errs" | head -40; echo "(logs and screenshots in $T)"; exit 1
 fi
