@@ -32,6 +32,7 @@ window-rule {
 window-rule {
     match title="^System Settings$"
     match app-id="^org\\.quickshell$" title="^Apps$"
+    match app-id="^org\\.quickshell$" title="^Welcome$"
     open-floating true
 }
 

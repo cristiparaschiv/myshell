@@ -39,7 +39,10 @@ grim "$T/settings.png" 2>/dev/null
 q apps open; q launcher toggle; q launcher toggle; q launcher search "2+2"; q launcher toggle
 q shortcuts toggle; q shortcuts toggle; q clipboard toggle; q clipboard toggle
 q quicklook preview /etc/os-release; q quicklook close
-q osd volumeUp; sleep 1
+q osd volumeUp
+s=0; while [ $s -lt 7 ]; do q setup goTo $s; s=$((s + 1)); done
+grim "$T/setup.png" 2>/dev/null
+sleep 1
 kill $pid; wait $pid 2>/dev/null
 # Locked start (boot path) last: once a locked shell exits, the compositor
 # stays locked (red), so nothing after it would be visible.

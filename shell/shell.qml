@@ -360,6 +360,19 @@ ShellRoot {
         onConnectRequested: url => connectServer.show(url)
     }
 
+    // First run: the Welcome window, once per account, after the first unlock
+    // (and again whenever "Run Setup Again" clears setupDone).
+    SetupWindow {
+        id: setupWindow
+        settings: settingsService
+        theme: shellTheme
+        userName: root.userName
+        realName: root.me.realName || root.userName
+    }
+    readonly property bool wantSetup: settingsService.loaded && !settingsService.setupDone && !lock.locked
+    onWantSetupChanged: if (wantSetup) setupTimer.restart()
+    Timer { id: setupTimer; interval: 1200; onTriggered: if (root.wantSetup && !setupWindow.visible) setupWindow.show() }
+
     SettingsWindow {
         id: settingsWindow
         settings: settingsService

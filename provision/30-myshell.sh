@@ -29,6 +29,7 @@ sudo cp -r config/avatars "$DEST/avatars"
 sudo install -Dm644 config/myshell-settings.desktop /usr/local/share/applications/myshell-settings.desktop
 sudo install -Dm644 config/myshell-apps.desktop /usr/local/share/applications/myshell-apps.desktop
 sudo install -Dm644 config/myshell-shortcuts.desktop /usr/local/share/applications/myshell-shortcuts.desktop
+sudo install -Dm644 config/myshell-welcome.desktop /usr/local/share/applications/myshell-welcome.desktop
 sudo find "$DEST" -type d -exec chmod 755 {} + ; sudo find "$DEST" -type f -exec chmod 644 {} +
 chmod +x tools/*.sh
 

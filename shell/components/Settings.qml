@@ -45,6 +45,7 @@ Item {
     property alias enabledPlugins: cfg.enabledPlugins         // plugin ids, in bar order
     property alias autoPowerSaver: cfg.autoPowerSaver         // Power Saver below 20% on battery
     property alias iconTheme: cfg.iconTheme                   // papirus | whitesur | colloid | tela
+    property alias setupDone: cfg.setupDone                   // first-run "Welcome" finished or skipped
     // The shell itself only picks up a new icon theme when it restarts.
     property string shellIconTheme: ""                        // what this shell instance started with
     property string appliedIconTheme: ""                      // last resolved theme name
@@ -147,6 +148,7 @@ Item {
             property list<string> enabledPlugins: []
             property bool autoPowerSaver: true
             property string iconTheme: "papirus"
+            property bool setupDone: false
         }
     }
 

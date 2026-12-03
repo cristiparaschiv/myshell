@@ -1651,6 +1651,13 @@ FloatingWindow {
                     }
                 }
             }
+            Card {
+                SettingRow {
+                    label: "Welcome tour"
+                    hint: "Network, location, look, picture and backups, step by step."
+                    PillButton { text: "Run Setup Again"; onClicked: win.settings.setupDone = false }
+                }
+            }
         }
     }
 }

@@ -32,7 +32,7 @@ Item {
     // vs "org.xfce.mousepad"). Try exact, Quickshell's heuristic, then
     // reverse-DNS suffix / StartupWMClass / name matches. Hits are cached.
     // The shell's own windows share Quickshell's app_id; map by title.
-    readonly property var ownWindows: ({ "System Settings": "myshell-settings", "Apps": "myshell-apps" })
+    readonly property var ownWindows: ({ "System Settings": "myshell-settings", "Apps": "myshell-apps", "Welcome": "myshell-welcome" })
     function entryForWindow(w) {
         if (!w) return null;
         const own = ownWindows[w.title];
