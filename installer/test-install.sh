@@ -77,7 +77,7 @@ start=$(date +%s)
 timeout 3600 qemu-system-x86_64 "${KVM[@]}" -nographic -no-reboot \
   -drive file="$W/disk.qcow2",if=virtio -cdrom "$ISO" -nic user,model=virtio-net-pci \
   -kernel "$W/vmlinuz" -initrd "$W/initrd.gz" \
-  -append "auto=true priority=critical preseed/file=/cdrom/preseed.cfg url=http://10.0.2.2:8765/test.cfg console=ttyS0,115200 DEBIAN_FRONTEND=text ---" \
+  -append "auto=true priority=critical locale=en_US.UTF-8 keymap=us hostname=myshell-test domain= preseed/file=/cdrom/preseed.cfg url=http://10.0.2.2:8765/test.cfg console=ttyS0,115200 DEBIAN_FRONTEND=text ---" \
   > install.log 2>&1 || { echo "install did not finish"; tail -40 install.log; exit 1; }
 echo "   done in $(( ($(date +%s) - start) / 60 )) min"
 
