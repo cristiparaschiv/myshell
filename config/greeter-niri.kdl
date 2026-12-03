@@ -1,0 +1,21 @@
+// niri config for the login screen (runs as the greetd user).
+// No keybindings on purpose: nothing can be launched from the greeter.
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+prefer-no-csd
+
+cursor {
+    hide-when-typing
+    hide-after-inactive-ms 3000
+}
+
+layout {
+    background-color "#000000"
+}
+
+// When the greeter hands off to the session, Quickshell exits; quit niri so
+// greetd can start the user's session.
+spawn-at-startup "sh" "-c" "quickshell -p /usr/local/share/myshell/greeter.qml > /tmp/myshell-greeter.log 2>&1; niri msg action quit --skip-confirmation"

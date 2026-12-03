@@ -1,0 +1,77 @@
+# myshell boot splash.
+# Black background, a breathing orb in the centre. A disk-encryption password
+# prompt appears under it when needed. Before greetd takes over the display it
+# sends the message "myshell-fade", which fades the orb out so the handover
+# happens on pure black (the lock screen then fades in from black).
+
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+
+orb.image = Image("orb.png");
+scale = Window.GetHeight() / 900;
+if (scale < 0.6) scale = 0.6;
+orb.image = orb.image.Scale(orb.image.GetWidth() * scale * 0.5, orb.image.GetHeight() * scale * 0.5);
+orb.sprite = Sprite(orb.image);
+orb.sprite.SetX(cx - orb.image.GetWidth() / 2);
+orb.sprite.SetY(cy - orb.image.GetHeight() / 2);
+orb.sprite.SetOpacity(0);
+
+t = 0;
+fade_in = 0;          # 0..1
+fade_out = 1;         # 1..0, starts on "myshell-fade"
+fading = 0;
+
+fun refresh_callback() {
+    global.t++;
+    if (global.fade_in < 1) global.fade_in += 0.025;
+    if (global.fading && global.fade_out > 0) global.fade_out -= 0.06;
+    if (global.fade_out < 0) global.fade_out = 0;
+    # Breathe between 70% and 100% over ~4 s (50 fps).
+    breath = 0.85 + 0.15 * Math.Sin(global.t * 0.0314);
+    orb.sprite.SetOpacity(global.fade_in * global.fade_out * breath);
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun message_callback(text) {
+    if (text == "myshell-fade") global.fading = 1;
+}
+Plymouth.SetMessageFunction(message_callback);
+
+# ---- password prompt (encrypted disk) --------------------------------------
+field.image = Image("field.png");
+field.sprite = Sprite(field.image);
+field.sprite.SetX(cx - field.image.GetWidth() / 2);
+field.sprite.SetY(cy + orb.image.GetHeight() / 2 + 24);
+field.sprite.SetOpacity(0);
+bullet.image = Image("bullet.png");
+bullets = [];
+prompt.sprite = Sprite();
+
+fun display_password_callback(prompt_text, count) {
+    field.sprite.SetOpacity(1);
+    label = Image.Text(prompt_text, 0.8, 0.82, 0.92, 1, "Inter 11");
+    prompt.sprite.SetImage(label);
+    prompt.sprite.SetX(cx - label.GetWidth() / 2);
+    prompt.sprite.SetY(field.sprite.GetY() + field.image.GetHeight() + 12);
+    prompt.sprite.SetOpacity(1);
+    gap = 14;
+    total = count * gap;
+    # global.: assignments inside functions are local otherwise.
+    for (i = 0; i < count || global.bullets[i]; i++) {
+        if (!global.bullets[i]) global.bullets[i] = Sprite(bullet.image);
+        global.bullets[i].SetX(cx - total / 2 + i * gap);
+        global.bullets[i].SetY(field.sprite.GetY() + field.image.GetHeight() / 2 - bullet.image.GetHeight() / 2);
+        if (i < count) global.bullets[i].SetOpacity(1); else global.bullets[i].SetOpacity(0);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() {
+    field.sprite.SetOpacity(0);
+    prompt.sprite.SetOpacity(0);
+    for (i = 0; global.bullets[i]; i++) global.bullets[i].SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);

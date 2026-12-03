@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- myshell: default Thunar right-click actions (per-user copy: ~/.config/Thunar/uca.xml). -->
+<actions>
+<action>
+	<icon>view-preview</icon>
+	<name>Quick Look</name>
+	<submenu></submenu>
+	<unique-id>myshell-quicklook</unique-id>
+	<command>quickshell ipc -p /usr/local/share/myshell/shell.qml call quicklook preview %f</command>
+	<description>Preview without opening (Space)</description>
+	<range>1-1</range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>myshell-terminal</unique-id>
+	<command>foot -D %f</command>
+	<description>Open a terminal in this folder</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>edit-copy</icon>
+	<name>Copy Path</name>
+	<submenu></submenu>
+	<unique-id>myshell-copy-path</unique-id>
+	<command>wl-copy -n -- %f</command>
+	<description>Copy the full path to the clipboard</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>accessories-text-editor</icon>
+	<name>Open as Text</name>
+	<submenu></submenu>
+	<unique-id>myshell-open-text</unique-id>
+	<command>gnome-text-editor %F</command>
+	<description>Open in Text Editor</description>
+	<range></range>
+	<patterns>*</patterns>
+	<other-files/>
+	<text-files/>
+</action>
+<action>
+	<icon>folder-publicshare</icon>
+	<name>Share on Network</name>
+	<submenu></submenu>
+	<unique-id>myshell-share</unique-id>
+	<command>sh /usr/local/share/myshell/scripts/share-folder.sh share %f</command>
+	<description>Share this folder read-only with other computers on your network</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>folder</icon>
+	<name>Stop Sharing</name>
+	<submenu></submenu>
+	<unique-id>myshell-unshare</unique-id>
+	<command>sh /usr/local/share/myshell/scripts/share-folder.sh unshare %f</command>
+	<description>Stop sharing this folder on the network</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+</actions>

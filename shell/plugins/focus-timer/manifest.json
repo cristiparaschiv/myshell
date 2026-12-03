@@ -1,0 +1,10 @@
+{
+  "id": "focus-timer",
+  "name": "Focus Timer",
+  "description": "Pomodoro-style focus sessions: start them from the control center, see the countdown in the bar.",
+  "version": "1.0",
+  "author": "myshell",
+  "icon": "timer",
+  "bar": "Bar.qml",
+  "controlCenter": "ControlCenter.qml"
+}

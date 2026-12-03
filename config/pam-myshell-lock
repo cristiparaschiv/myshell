@@ -1,0 +1,4 @@
+#%PAM-1.0
+# Lock screen password check (Quickshell PamContext, config "myshell-lock").
+@include common-auth
+@include common-account

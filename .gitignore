@@ -1,0 +1,4 @@
+# Screenshots taken from the VM while developing
+shots/
+.DS_Store
+__pycache__/

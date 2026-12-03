@@ -1,0 +1,36 @@
+# myshell defaults for GTK/libadwaita apps (users can still override).
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
+icon-theme='Papirus-Dark'
+cursor-theme='Bibata-Modern-Classic'
+cursor-size=24
+font-name='Inter 11'
+document-font-name='Inter 11'
+monospace-font-name='JetBrains Mono 11'
+font-antialiasing='grayscale'
+font-hinting='slight'
+accent-color='blue'
+clock-format='24h'
+
+[org/gnome/desktop/wm/preferences]
+button-layout=':'
+
+# GNOME Text Editor
+[org/gnome/TextEditor]
+use-system-font=false
+custom-font='JetBrains Mono 11'
+show-line-numbers=true
+highlight-current-line=true
+highlight-matching-brackets=true
+restore-session=true
+indent-style='space'
+
+# Celluloid (mpv): hardware decoding, resume where you left off
+[io/github/celluloid-player/celluloid]
+mpv-options='--hwdec=auto-safe --save-position-on-quit'
+
+# Déjà Dup backups: restic engine; skip caches, trash and downloads
+[org/gnome/deja-dup]
+tool='restic'
+exclude-list=['$TRASH', '$DOWNLOAD', '$HOME/.cache', '$HOME/.local/share/Trash']

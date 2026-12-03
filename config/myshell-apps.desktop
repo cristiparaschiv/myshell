@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Apps
+GenericName=Software
+Comment=Find, install and update apps
+Icon=system-software-install
+Exec=quickshell ipc -p /usr/local/share/myshell/shell.qml call apps open
+Categories=System;PackageManager;
+Keywords=software;store;install;update;flatpak;flathub;

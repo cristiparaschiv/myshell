@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=myshell
+Description=Black screen with a softly breathing orb; fades out before the session.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/myshell
+ScriptFile=/usr/share/plymouth/themes/myshell/myshell.script

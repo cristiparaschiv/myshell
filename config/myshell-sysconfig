@@ -1,0 +1,35 @@
+#!/bin/sh
+# myshell privileged helper (run via pkexec; polkit action org.myshell.sysconfig).
+#   enable-nonfree        add contrib, non-free and non-free-firmware to the
+#                         Debian sources (both sources.list and deb822 files)
+#   accept-msfonts-eula   pre-accept the Microsoft core fonts licence so the
+#                         installer doesn't wait on a hidden prompt
+set -eu
+[ "$(id -u)" = 0 ] || { echo "must run as root" >&2; exit 1; }
+
+case "${1:-}" in
+  enable-nonfree)
+    # One-line format: "deb URL suite main" -> add the missing components.
+    if [ -f /etc/apt/sources.list ]; then
+      sed -i -E '/^deb(-src)?[[:space:]].*debian/{
+        / contrib( |$)/!s/$/ contrib/
+        / non-free( |$)/!s/$/ non-free/
+        / non-free-firmware( |$)/!s/$/ non-free-firmware/
+      }' /etc/apt/sources.list
+    fi
+    # deb822 format: "Components: main ..."
+    for f in /etc/apt/sources.list.d/*.sources; do
+      [ -e "$f" ] || continue
+      grep -q 'debian' "$f" || continue
+      sed -i -E '/^Components:/{
+        / contrib( |$)/!s/$/ contrib/
+        / non-free( |$)/!s/$/ non-free/
+        / non-free-firmware( |$)/!s/$/ non-free-firmware/
+      }' "$f"
+    done
+    apt-get update -qq ;;
+  accept-msfonts-eula)
+    echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | debconf-set-selections ;;
+  *)
+    echo "usage: $0 enable-nonfree | accept-msfonts-eula" >&2; exit 2 ;;
+esac

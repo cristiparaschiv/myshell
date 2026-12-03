@@ -1,0 +1,9 @@
+{
+  "id": "now-playing",
+  "name": "Now Playing",
+  "description": "The current track in the top bar. Click to play or pause.",
+  "version": "1.0",
+  "author": "myshell",
+  "icon": "music_note",
+  "bar": "Bar.qml"
+}

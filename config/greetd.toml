@@ -1,0 +1,15 @@
+[terminal]
+vt = 7
+
+# At boot only: log the primary user straight into a session that starts
+# locked (shell.qml). Seamless unlock, no compositor handoff.
+[initial_session]
+# Explicit 0: niri-session imports the env into systemd --user, so never let a
+# stale MYSHELL_UNLOCKED=1 from an earlier greeter login skip the lock.
+command = "env MYSHELL_UNLOCKED=0 niri-session"
+user = "@PRIMARY_USER@"
+
+# After logout or "Other user…": the full greeter.
+[default_session]
+command = "niri -c /usr/local/share/myshell/config/greeter-niri.kdl"
+user = "_greetd"

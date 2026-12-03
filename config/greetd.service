@@ -1,0 +1,27 @@
+# myshell: replaces Debian's greetd.service for a flicker-free boot.
+# Debian's unit waits for Plymouth to *quit* (plymouth-quit-wait), which clears
+# the splash to a text console first. Instead (like GDM): start once the splash
+# is up, fade the splash's orb out, and quit Plymouth keeping its last (black)
+# frame on screen until niri takes over the display.
+[Unit]
+Description=Greeter daemon
+After=systemd-user-sessions.service plymouth-start.service
+After=getty@tty7.service
+Conflicts=getty@tty7.service plymouth-quit.service
+OnFailure=plymouth-quit.service
+
+[Service]
+Type=simple
+ExecStartPre=-/bin/sh -c 'plymouth --ping && { plymouth display-message --text=myshell-fade; sleep 0.45; plymouth quit --retain-splash; } || true'
+ExecStart=greetd
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+TimeoutStopSec=30s
+KeyringMode=shared
+Restart=always
+RestartSec=1
+StartLimitBurst=5
+StartLimitInterval=30
+
+[Install]
+Alias=display-manager.service

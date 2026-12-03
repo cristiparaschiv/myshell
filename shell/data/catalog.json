@@ -1,0 +1,564 @@
+{
+  "featured": [
+    "md.obsidian.Obsidian",
+    "org.gimp.GIMP",
+    "com.visualstudio.code",
+    "com.spotify.Client",
+    "org.libreoffice.LibreOffice",
+    "com.valvesoftware.Steam",
+    "com.obsproject.Studio",
+    "org.blender.Blender"
+  ],
+  "categories": [
+    {
+      "id": "internet",
+      "name": "Internet",
+      "icon": "language"
+    },
+    {
+      "id": "communication",
+      "name": "Communication",
+      "icon": "forum"
+    },
+    {
+      "id": "office",
+      "name": "Office & Notes",
+      "icon": "description"
+    },
+    {
+      "id": "graphics",
+      "name": "Graphics & Photo",
+      "icon": "brush"
+    },
+    {
+      "id": "media",
+      "name": "Music & Video",
+      "icon": "movie"
+    },
+    {
+      "id": "development",
+      "name": "Development",
+      "icon": "code"
+    },
+    {
+      "id": "games",
+      "name": "Games",
+      "icon": "sports_esports"
+    },
+    {
+      "id": "utilities",
+      "name": "Utilities",
+      "icon": "handyman"
+    },
+    {
+      "id": "system",
+      "name": "System Tools",
+      "icon": "settings_suggest"
+    }
+  ],
+  "apps": [
+    {
+      "id": "org.chromium.Chromium",
+      "source": "flathub",
+      "category": "internet",
+      "name": "Chromium",
+      "summary": "The open-source web browser Google Chrome is built on."
+    },
+    {
+      "id": "com.google.Chrome",
+      "source": "flathub",
+      "category": "internet",
+      "name": "Google Chrome",
+      "summary": "Google's web browser, with sync for your Google account."
+    },
+    {
+      "id": "com.brave.Browser",
+      "source": "flathub",
+      "category": "internet",
+      "name": "Brave",
+      "summary": "Privacy-focused browser with built-in ad and tracker blocking."
+    },
+    {
+      "id": "org.mozilla.Thunderbird",
+      "source": "flathub",
+      "category": "internet",
+      "name": "Thunderbird",
+      "summary": "Email, calendar and contacts in one app."
+    },
+    {
+      "id": "de.haeckerfelix.Fragments",
+      "source": "flathub",
+      "category": "internet",
+      "name": "Fragments",
+      "summary": "A simple, modern BitTorrent client."
+    },
+    {
+      "id": "org.localsend.localsend_app",
+      "source": "flathub",
+      "category": "internet",
+      "name": "LocalSend",
+      "summary": "Share files with nearby phones and computers, like AirDrop."
+    },
+    {
+      "id": "org.signal.Signal",
+      "source": "flathub",
+      "category": "communication",
+      "name": "Signal",
+      "summary": "Private, end-to-end encrypted messaging and calls."
+    },
+    {
+      "id": "org.telegram.desktop",
+      "source": "flathub",
+      "category": "communication",
+      "name": "Telegram",
+      "summary": "Fast cloud-based messaging with groups and channels."
+    },
+    {
+      "id": "com.discordapp.Discord",
+      "source": "flathub",
+      "category": "communication",
+      "name": "Discord",
+      "summary": "Voice, video and text chat for communities and friends."
+    },
+    {
+      "id": "dev.vencord.Vesktop",
+      "source": "flathub",
+      "category": "communication",
+      "name": "Vesktop",
+      "summary": "A lighter Discord client with better Linux support."
+    },
+    {
+      "id": "im.riot.Riot",
+      "source": "flathub",
+      "category": "communication",
+      "name": "Element",
+      "summary": "Secure, decentralised chat on the Matrix network."
+    },
+    {
+      "id": "com.slack.Slack",
+      "source": "flathub",
+      "category": "communication",
+      "name": "Slack",
+      "summary": "Team messaging and collaboration."
+    },
+    {
+      "id": "us.zoom.Zoom",
+      "source": "flathub",
+      "category": "communication",
+      "name": "Zoom",
+      "summary": "Video meetings and webinars."
+    },
+    {
+      "id": "org.libreoffice.LibreOffice",
+      "source": "flathub",
+      "category": "office",
+      "name": "LibreOffice",
+      "summary": "Full office suite: documents, spreadsheets and presentations."
+    },
+    {
+      "id": "org.onlyoffice.desktopeditors",
+      "source": "flathub",
+      "category": "office",
+      "name": "ONLYOFFICE",
+      "summary": "Office suite with excellent Microsoft Office compatibility."
+    },
+    {
+      "id": "md.obsidian.Obsidian",
+      "source": "flathub",
+      "category": "office",
+      "name": "Obsidian",
+      "summary": "A powerful knowledge base on top of plain Markdown files."
+    },
+    {
+      "id": "com.logseq.Logseq",
+      "source": "flathub",
+      "category": "office",
+      "name": "Logseq",
+      "summary": "Outliner and knowledge graph for notes and tasks."
+    },
+    {
+      "id": "net.cozic.joplin_desktop",
+      "source": "flathub",
+      "category": "office",
+      "name": "Joplin",
+      "summary": "Open-source notes and to-dos with sync."
+    },
+    {
+      "id": "com.github.johnfactotum.Foliate",
+      "source": "flathub",
+      "category": "office",
+      "name": "Foliate",
+      "summary": "A clean e-book reader."
+    },
+    {
+      "id": "com.github.jeromerobert.pdfarranger",
+      "source": "flathub",
+      "category": "office",
+      "name": "PDF Arranger",
+      "summary": "Merge, split, rotate and reorder PDF pages."
+    },
+    {
+      "id": "org.gimp.GIMP",
+      "source": "flathub",
+      "category": "graphics",
+      "name": "GIMP",
+      "summary": "Professional image editing and retouching."
+    },
+    {
+      "id": "org.inkscape.Inkscape",
+      "source": "flathub",
+      "category": "graphics",
+      "name": "Inkscape",
+      "summary": "Vector graphics editor for illustrations and logos."
+    },
+    {
+      "id": "org.kde.krita",
+      "source": "flathub",
+      "category": "graphics",
+      "name": "Krita",
+      "summary": "Digital painting for artists and illustrators."
+    },
+    {
+      "id": "org.blender.Blender",
+      "source": "flathub",
+      "category": "graphics",
+      "name": "Blender",
+      "summary": "3D modelling, animation, rendering and video editing."
+    },
+    {
+      "id": "org.darktable.Darktable",
+      "source": "flathub",
+      "category": "graphics",
+      "name": "darktable",
+      "summary": "Photo workflow and RAW developer."
+    },
+    {
+      "id": "com.github.PintaProject.Pinta",
+      "source": "flathub",
+      "category": "graphics",
+      "name": "Pinta",
+      "summary": "Simple drawing and image editing, like Paint.NET."
+    },
+    {
+      "id": "com.spotify.Client",
+      "source": "flathub",
+      "category": "media",
+      "name": "Spotify",
+      "summary": "Music and podcast streaming."
+    },
+    {
+      "id": "io.bassi.Amberol",
+      "source": "flathub",
+      "category": "media",
+      "name": "Amberol",
+      "summary": "A small, beautiful music player for local files."
+    },
+    {
+      "id": "org.videolan.VLC",
+      "source": "flathub",
+      "category": "media",
+      "name": "VLC",
+      "summary": "Plays nearly every video and audio format."
+    },
+    {
+      "id": "com.obsproject.Studio",
+      "source": "flathub",
+      "category": "media",
+      "name": "OBS Studio",
+      "summary": "Screen recording and live streaming."
+    },
+    {
+      "id": "org.kde.kdenlive",
+      "source": "flathub",
+      "category": "media",
+      "name": "Kdenlive",
+      "summary": "Non-linear video editor."
+    },
+    {
+      "id": "org.audacityteam.Audacity",
+      "source": "flathub",
+      "category": "media",
+      "name": "Audacity",
+      "summary": "Record and edit audio."
+    },
+    {
+      "id": "fr.handbrake.ghb",
+      "source": "flathub",
+      "category": "media",
+      "name": "HandBrake",
+      "summary": "Convert and compress video files."
+    },
+    {
+      "id": "io.github.seadve.Kooha",
+      "source": "flathub",
+      "category": "media",
+      "name": "Kooha",
+      "summary": "Elegant, simple screen recorder."
+    },
+    {
+      "id": "com.visualstudio.code",
+      "source": "flathub",
+      "category": "development",
+      "name": "Visual Studio Code",
+      "summary": "Microsoft's popular code editor with extensions."
+    },
+    {
+      "id": "com.vscodium.codium",
+      "source": "flathub",
+      "category": "development",
+      "name": "VSCodium",
+      "summary": "VS Code without Microsoft's telemetry and branding."
+    },
+    {
+      "id": "dev.zed.Zed",
+      "source": "flathub",
+      "category": "development",
+      "name": "Zed",
+      "summary": "High-performance, collaborative code editor."
+    },
+    {
+      "id": "com.jetbrains.IntelliJ-IDEA-Community",
+      "source": "flathub",
+      "category": "development",
+      "name": "IntelliJ IDEA CE",
+      "summary": "Java and Kotlin IDE from JetBrains."
+    },
+    {
+      "id": "io.podman_desktop.PodmanDesktop",
+      "source": "flathub",
+      "category": "development",
+      "name": "Podman Desktop",
+      "summary": "Manage containers and Kubernetes visually."
+    },
+    {
+      "id": "io.dbeaver.DBeaverCommunity",
+      "source": "flathub",
+      "category": "development",
+      "name": "DBeaver",
+      "summary": "Universal database tool and SQL client."
+    },
+    {
+      "id": "com.getpostman.Postman",
+      "source": "flathub",
+      "category": "development",
+      "name": "Postman",
+      "summary": "Build and test APIs."
+    },
+    {
+      "id": "git",
+      "source": "debian",
+      "category": "development",
+      "name": "Git",
+      "summary": "Version control (command line).",
+      "icon": "git",
+      "command": ""
+    },
+    {
+      "id": "build-essential",
+      "source": "debian",
+      "category": "development",
+      "name": "Build Tools",
+      "summary": "C/C++ compilers and make, for building software.",
+      "icon": "applications-development",
+      "command": ""
+    },
+    {
+      "id": "com.valvesoftware.Steam",
+      "source": "flathub",
+      "category": "games",
+      "name": "Steam",
+      "summary": "The biggest PC game store and launcher."
+    },
+    {
+      "id": "com.heroicgameslauncher.hgl",
+      "source": "flathub",
+      "category": "games",
+      "name": "Heroic",
+      "summary": "Play your Epic, GOG and Amazon games."
+    },
+    {
+      "id": "net.lutris.Lutris",
+      "source": "flathub",
+      "category": "games",
+      "name": "Lutris",
+      "summary": "One place for all your games, from any source."
+    },
+    {
+      "id": "org.prismlauncher.PrismLauncher",
+      "source": "flathub",
+      "category": "games",
+      "name": "Prism Launcher",
+      "summary": "Minecraft launcher with mod support."
+    },
+    {
+      "id": "org.libretro.RetroArch",
+      "source": "flathub",
+      "category": "games",
+      "name": "RetroArch",
+      "summary": "Retro console emulation frontend."
+    },
+    {
+      "id": "org.gnome.Mines",
+      "source": "flathub",
+      "category": "games",
+      "name": "Mines",
+      "summary": "Classic minesweeper."
+    },
+    {
+      "id": "com.bitwarden.desktop",
+      "source": "flathub",
+      "category": "utilities",
+      "name": "Bitwarden",
+      "summary": "Open-source password manager with sync."
+    },
+    {
+      "id": "org.keepassxc.KeePassXC",
+      "source": "flathub",
+      "category": "utilities",
+      "name": "KeePassXC",
+      "summary": "Offline password manager."
+    },
+    {
+      "id": "com.belmoussaoui.Authenticator",
+      "source": "flathub",
+      "category": "utilities",
+      "name": "Authenticator",
+      "summary": "Two-factor authentication codes."
+    },
+    {
+      "id": "it.mijorus.smile",
+      "source": "flathub",
+      "category": "utilities",
+      "name": "Smile",
+      "summary": "Emoji picker."
+    },
+    {
+      "id": "org.gnome.baobab",
+      "source": "flathub",
+      "category": "utilities",
+      "name": "Disk Usage Analyzer",
+      "summary": "See what's taking up space."
+    },
+    {
+      "id": "org.gnome.Boxes",
+      "source": "flathub",
+      "category": "utilities",
+      "name": "Boxes",
+      "summary": "Run virtual machines easily."
+    },
+    {
+      "id": "org.gnome.Snapshot",
+      "source": "flathub",
+      "category": "utilities",
+      "name": "Camera",
+      "summary": "Take photos and videos with your webcam."
+    },
+    {
+      "id": "com.github.tchx84.Flatseal",
+      "source": "flathub",
+      "category": "utilities",
+      "name": "Flatseal",
+      "summary": "Review and change app permissions."
+    },
+    {
+      "id": "gparted",
+      "source": "debian",
+      "category": "system",
+      "name": "GParted",
+      "summary": "Partition editor for disks.",
+      "icon": "gparted",
+      "desktop": "gparted"
+    },
+    {
+      "id": "timeshift",
+      "source": "debian",
+      "category": "system",
+      "name": "Timeshift",
+      "summary": "System snapshots you can roll back to.",
+      "icon": "timeshift",
+      "desktop": "timeshift-gtk"
+    },
+    {
+      "id": "btop",
+      "source": "debian",
+      "category": "system",
+      "name": "btop",
+      "summary": "Beautiful resource monitor for the terminal.",
+      "icon": "utilities-system-monitor",
+      "command": "btop"
+    },
+    {
+      "id": "fastfetch",
+      "source": "debian",
+      "category": "system",
+      "name": "fastfetch",
+      "summary": "Show system information in the terminal.",
+      "icon": "utilities-terminal",
+      "command": "sh -c 'fastfetch; exec bash'"
+    },
+    {
+      "id": "ncdu",
+      "source": "debian",
+      "category": "system",
+      "name": "ncdu",
+      "summary": "Disk usage explorer for the terminal.",
+      "icon": "utilities-terminal",
+      "command": "ncdu"
+    },
+    {
+      "id": "distrobox",
+      "source": "debian",
+      "category": "system",
+      "name": "Distrobox",
+      "summary": "Use any Linux distribution inside a container.",
+      "icon": "utilities-terminal",
+      "command": ""
+    }
+  ],
+  "bundles": [
+    {
+      "id": "codecs",
+      "name": "Multimedia Codecs",
+      "icon": "multimedia-video-player",
+      "summary": "Play and edit more video and audio formats, with hardware-accelerated decoding.",
+      "debian": [
+        "gstreamer1.0-plugins-good",
+        "gstreamer1.0-plugins-bad",
+        "gstreamer1.0-plugins-ugly",
+        "gstreamer1.0-libav",
+        "libavcodec-extra",
+        "mesa-va-drivers",
+        "mesa-vdpau-drivers",
+        {
+          "id": "intel-media-va-driver-non-free",
+          "arch": [
+            "amd64"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "msfonts",
+      "name": "Microsoft Fonts",
+      "icon": "preferences-desktop-font",
+      "summary": "Arial, Times New Roman, Verdana and friends, for documents and websites that expect them.",
+      "debian": [
+        "ttf-mscorefonts-installer"
+      ]
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming",
+      "icon": "applications-games",
+      "summary": "Steam with Proton for Windows games, ProtonUp-Qt for GE-Proton, GameMode and controller support.",
+      "debian": [
+        "gamemode",
+        "steam-devices"
+      ],
+      "flathub": [
+        "com.valvesoftware.Steam",
+        "net.davidotek.pupgui2"
+      ]
+    }
+  ]
+}

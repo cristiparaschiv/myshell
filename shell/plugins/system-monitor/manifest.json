@@ -1,0 +1,9 @@
+{
+  "id": "system-monitor",
+  "name": "System Monitor",
+  "description": "CPU and memory use in the top bar. Click to open Mission Center.",
+  "version": "1.0",
+  "author": "myshell",
+  "icon": "monitor_heart",
+  "bar": "Bar.qml"
+}

@@ -1,0 +1,70 @@
+
+// ---- myshell additions ------------------------------------------------------
+
+environment {
+    QT_QPA_PLATFORMTHEME "gtk3"
+    XCURSOR_THEME "Bibata-Modern-Classic"
+    XCURSOR_SIZE "24"
+}
+
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+    hide-when-typing
+}
+
+// macOS-like rounded windows.
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+// Glass terminal: foot is semi-transparent (alpha in foot.ini), blur behind it.
+window-rule {
+    match app-id="^foot$"
+    draw-border-with-background false
+    background-effect {
+        blur true
+    }
+}
+
+// The shell's own windows (Settings, Apps): floating, centred.
+window-rule {
+    match title="^System Settings$"
+    match app-id="^org\\.quickshell$" title="^Apps$"
+    open-floating true
+}
+
+// Alt-Tab (niri's built-in switcher); the highlight colour follows the accent
+// (set in the per-user include).
+recent-windows {
+    highlight {
+        corner-radius 14
+        padding 20
+    }
+}
+
+// Overview (Super+O): backdrop tint follows the wallpaper (per-user include).
+overview {
+    zoom 0.55
+}
+
+// The top-left hot corner would fire whenever the pointer goes to the bar's
+// system menu.
+gestures {
+    hot-corners {
+        off
+    }
+}
+
+// Clipboard history for the picker (Super+Shift+V).
+spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "store"
+spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "store"
+
+// Picture-in-Picture video: small floating window in the bottom-right corner.
+window-rule {
+    match title="^Picture-in-Picture$"
+    open-floating true
+    default-column-width { fixed 480; }
+    default-floating-position x=24 y=24 relative-to="bottom-right"
+}
