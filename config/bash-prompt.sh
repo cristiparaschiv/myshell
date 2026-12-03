@@ -52,6 +52,9 @@ __myshell_aliases() {
         alias ll >/dev/null 2>&1 || alias ll='ls -lh'
         alias la >/dev/null 2>&1 || alias la='ls -lAh'
     fi
+    # Debian renames these (name clashes): use the usual names.
+    command -v bat >/dev/null || ! command -v batcat >/dev/null || alias bat='batcat'
+    command -v fd >/dev/null || ! command -v fdfind >/dev/null || alias fd='fdfind'
 }
 PROMPT_COMMAND="__myshell_aliases;$PROMPT_COMMAND"
 alias grep='grep --color=auto'

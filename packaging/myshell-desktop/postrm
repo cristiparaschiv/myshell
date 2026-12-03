@@ -1,0 +1,21 @@
+#!/bin/sh
+# Undo postinst/preinst: give other packages their files back.
+set -e
+case "$1" in
+  remove|purge|abort-install|abort-upgrade)
+    [ "$1" = abort-upgrade ] && exit 0
+    sed -i '/# myshell prompt and history/d;/myshell\/bash-prompt.sh/d' /etc/bash.bashrc 2>/dev/null || true
+    rm -f /etc/greetd/config.toml
+    for f in /etc/xdg/foot/foot.ini /etc/xdg/Thunar/uca.xml \
+             /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml \
+             /etc/default/zramswap /etc/greetd/config.toml; do
+      # Our copy (a conffile, kept on "remove") must go for the original to return.
+      [ -e "$f.distrib" ] && rm -f "$f"
+      dpkg-divert --package myshell-desktop --remove --rename --divert "$f.distrib" "$f" >/dev/null 2>&1 || true
+    done
+    dpkg-divert --package myshell-desktop --remove --rename \
+      --divert /usr/share/applications/org.gnome.Nautilus.desktop.myshell-hidden \
+      /usr/share/applications/org.gnome.Nautilus.desktop >/dev/null 2>&1 || true
+    ;;
+esac
+exit 0

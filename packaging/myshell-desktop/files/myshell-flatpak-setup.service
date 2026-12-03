@@ -1,0 +1,14 @@
+[Unit]
+Description=myshell: Flathub and built-in Flatpak apps (once, when online)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/myshell/flatpak-setup-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/myshell/flatpak-setup
+Restart=on-failure
+RestartSec=5min
+
+[Install]
+WantedBy=multi-user.target

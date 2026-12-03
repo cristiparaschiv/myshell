@@ -1,0 +1,7 @@
+#!/bin/sh
+# First boot with a network: Flathub (system), plus the built-in Flatpak apps.
+set -e
+flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --system -y --noninteractive flathub io.missioncenter.MissionCenter org.gtk.Gtk3theme.Adwaita-dark
+install -d /var/lib/myshell
+touch /var/lib/myshell/flatpak-setup-done

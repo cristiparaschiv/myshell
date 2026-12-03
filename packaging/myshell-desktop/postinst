@@ -1,0 +1,85 @@
+#!/bin/sh
+# Configure the system for the myshell desktop.
+set -e
+[ "$1" = configure ] || exit 0
+SHARE=/usr/share/myshell-desktop
+humans() { awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ {print $1}' /etc/passwd; }
+
+# ---- settings defaults (GTK, fonts, apps) -------------------------------------------
+command -v dconf >/dev/null && dconf update || true
+
+# ---- login: greetd. The first person's account is logged in at boot, into a
+# session that starts LOCKED (the lock screen is the login screen).
+primary=$(humans | head -1)
+if [ ! -s /etc/greetd/config.toml ] || grep -q myshell /etc/greetd/config.toml; then
+  if [ -n "$primary" ]; then
+    sed "s/@PRIMARY_USER@/$primary/" "$SHARE/greetd.toml.in" > /etc/greetd/config.toml
+  else   # no account yet: greeter only
+    sed '/^\[initial_session\]/,/^user = "@PRIMARY_USER@"/d' "$SHARE/greetd.toml.in" > /etc/greetd/config.toml
+  fi
+fi
+getent passwd _greetd >/dev/null && install -d -o _greetd -g _greetd /var/lib/greetd
+systemctl enable greetd.service >/dev/null 2>&1 || true
+systemctl set-default graphical.target >/dev/null 2>&1 || true
+
+# ---- boot: quiet, hidden menu, splash -------------------------------------------------
+command -v plymouth-set-default-theme >/dev/null && plymouth-set-default-theme myshell >/dev/null 2>&1 || true
+# Virtual machines: the virtio GPU driver must be in the initramfs for the
+# splash to show (real GPUs come in through Plymouth's own hook).
+if grep -q '^virtio_gpu ' /proc/modules 2>/dev/null && ! grep -qx virtio_gpu /etc/initramfs-tools/modules 2>/dev/null; then
+  echo virtio_gpu >> /etc/initramfs-tools/modules
+fi
+dpkg-trigger --no-await update-initramfs 2>/dev/null || true
+if command -v update-grub >/dev/null && [ -e /boot/grub/grub.cfg ]; then update-grub >/dev/null 2>&1 || true; fi
+
+# ---- everyone may share folders (sambashare) and manage printers (lpadmin) --------
+for g in sambashare lpadmin; do
+  getent group "$g" >/dev/null || continue
+  for u in $(humans); do id -nG "$u" | grep -qw "$g" || usermod -aG "$g" "$u"; done
+  if ! grep -q "^EXTRA_GROUPS=.*\b$g\b" /etc/adduser.conf 2>/dev/null; then       # new accounts too
+    sed -i 's/^#\?ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' /etc/adduser.conf
+    if grep -q '^#\?EXTRA_GROUPS=' /etc/adduser.conf; then
+      sed -i "s/^#\?EXTRA_GROUPS=\"\(.*\)\"/EXTRA_GROUPS=\"\1 $g\"/" /etc/adduser.conf
+    else
+      echo "EXTRA_GROUPS=\"$g\"" >> /etc/adduser.conf
+    fi
+  fi
+done
+
+# ---- firewall: on first install only (never undo an admin's changes) -------------
+if [ -z "$2" ] && command -v ufw >/dev/null; then
+  # (While ufw is inactive, these only write its rule files.)
+  ufw default deny incoming >/dev/null 2>&1 || true
+  ufw default allow outgoing >/dev/null 2>&1 || true
+  for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fe80::/10; do
+    ufw allow from "$net" to any app Samba comment 'myshell: file sharing (LAN)' >/dev/null 2>&1 || true
+    ufw allow from "$net" to any port 3702 proto udp comment 'myshell: wsdd (LAN)' >/dev/null 2>&1 || true
+    ufw allow from "$net" to any port 5357 proto tcp comment 'myshell: wsdd (LAN)' >/dev/null 2>&1 || true
+  done
+  ufw allow 5353/udp comment 'myshell: mDNS discovery' >/dev/null 2>&1 || true
+  if systemctl is-enabled ssh >/dev/null 2>&1; then
+    ufw allow OpenSSH comment 'myshell: ssh server is enabled' >/dev/null 2>&1 || true
+  fi
+  # Inside a chroot (installer, image build) the kernel is the HOST's: never
+  # load rules into it; just mark the firewall enabled for the next boot.
+  if ischroot 2>/dev/null; then
+    sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+  else
+    ufw --force enable >/dev/null 2>&1 || sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+  fi
+fi
+
+# ---- services ------------------------------------------------------------------------
+for u in zramswap.service power-profiles-daemon.service fwupd-refresh.timer unattended-upgrades.service \
+         smbd.service wsdd2.service avahi-daemon.service myshell-flatpak-setup.service; do
+  systemctl enable "$u" >/dev/null 2>&1 || true
+done
+
+# ---- terminal: prompt + history for bash ------------------------------------------------
+grep -q 'myshell/bash-prompt.sh' /etc/bash.bashrc || \
+  printf '\n# myshell prompt and history\n[ -r /usr/share/myshell/bash-prompt.sh ] && . /usr/share/myshell/bash-prompt.sh\n' >> /etc/bash.bashrc
+
+# ---- leftovers from script-based (pre-package) installs ---------------------------------
+rm -f /usr/local/share/applications/org.gnome.Nautilus.desktop
+for l in bat fd; do [ -L "/usr/local/bin/$l" ] && rm -f "/usr/local/bin/$l"; done
+exit 0

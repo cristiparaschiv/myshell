@@ -1,0 +1,18 @@
+#!/bin/sh
+# Set other packages' files aside before ours are unpacked (see postrm).
+set -e
+case "$1" in
+  install|upgrade)
+    for f in /etc/xdg/foot/foot.ini /etc/xdg/Thunar/uca.xml \
+             /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml \
+             /etc/default/zramswap /etc/greetd/config.toml; do
+      dpkg-divert --package myshell-desktop --add --rename --divert "$f.distrib" "$f" >/dev/null
+    done
+    # Nautilus comes with the GNOME screen-sharing portal; Files is Thunar.
+    # Diverting its launcher entry to a non-.desktop name hides it everywhere.
+    dpkg-divert --package myshell-desktop --add --rename \
+      --divert /usr/share/applications/org.gnome.Nautilus.desktop.myshell-hidden \
+      /usr/share/applications/org.gnome.Nautilus.desktop >/dev/null
+    ;;
+esac
+exit 0

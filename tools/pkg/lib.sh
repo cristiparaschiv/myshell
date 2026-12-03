@@ -32,7 +32,7 @@ mkdeb() {
   local stage=$1 name=$2 version=$3 arch=$4 summary=$5 extra=$6; shift 6
   local deps size
   deps=$(shlibs "$stage") || { echo "dependency scan failed for $name" >&2; exit 1; }
-  deps=$(printf '%s\n%s\n' "$deps" "$extra" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' | sort -u | paste -sd, | sed 's/,/, /g')
+  deps=$(printf '%s\n%s\n' "$deps" "$extra" | tr ',' '\n' | sed 's/^ *//;s/ *$//' | { grep -v '^$' || true; } | sort -u | paste -sd, | sed 's/,/, /g')
   size=$(du -sk --exclude=DEBIAN "$stage" | cut -f1)
   mkdir -p "$stage/DEBIAN"
   {
@@ -44,9 +44,22 @@ mkdeb() {
     [ -n "$deps" ] && echo "Depends: $deps"
     echo "Section: x11"
     echo "Priority: optional"
+    # Extra fields, e.g. EXTRA_CONTROL=$'Recommends: x\nConflicts: y'
+    [ -n "${EXTRA_CONTROL:-}" ] && printf '%s\n' "$EXTRA_CONTROL"
     echo "Description: $summary"
     for l in "$@"; do echo " $l"; done
   } > "$stage/DEBIAN/control"
+  # Everything under /etc is a conffile: dpkg keeps local edits on upgrade.
+  if [ -d "$stage/etc" ]; then
+    (cd "$stage" && find etc -type f | sed 's|^|/|' | sort) > "$stage/DEBIAN/conffiles"
+  fi
+  # Maintainer scripts: MAINT=<dir> with preinst/postinst/prerm/postrm.
+  if [ -n "${MAINT:-}" ]; then
+    for sc in preinst postinst prerm postrm triggers; do
+      [ -f "$MAINT/$sc" ] && install -m755 "$MAINT/$sc" "$stage/DEBIAN/$sc"
+    done
+    [ -f "$stage/DEBIAN/triggers" ] && chmod 644 "$stage/DEBIAN/triggers"
+  fi
   # Files owned by root, sensible modes.
   local deb="$OUT/${name}_${version}_${arch}.deb"
   fakeroot dpkg-deb -Zxz --build "$stage" "$deb" >/dev/null

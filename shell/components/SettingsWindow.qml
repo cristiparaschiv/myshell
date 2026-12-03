@@ -359,8 +359,27 @@ FloatingWindow {
             Card {
                 id: fontsCard
                 heading: "FONTS"
-                readonly property var uiFonts: ["Inter", "IBM Plex Sans", "Source Sans 3", "Ubuntu", "Cantarell", "Atkinson Hyperlegible", "Noto Sans"]
-                readonly property var monoFonts: ["JetBrains Mono", "Fira Code", "Cascadia Code", "IBM Plex Mono", "Hack", "Ubuntu Mono", "Noto Sans Mono"]
+                // The curated choices, minus any not installed (some come from
+                // optional Debian sections). The current choice always stays listed.
+                readonly property var allUi: ["Inter", "IBM Plex Sans", "Source Sans 3", "Ubuntu", "Cantarell", "Atkinson Hyperlegible", "Noto Sans"]
+                readonly property var allMono: ["JetBrains Mono", "Fira Code", "Cascadia Code", "IBM Plex Mono", "Hack", "Ubuntu Mono", "Noto Sans Mono"]
+                property var installed: null
+                Process {
+                    running: true
+                    command: ["fc-list", ":", "family"]
+                    stdout: StdioCollector {
+                        onStreamFinished: {
+                            const s = {};
+                            for (const l of text.split("\n")) for (const f of l.split(",")) if (f.trim()) s[f.trim()] = true;
+                            fontsCard.installed = s;
+                        }
+                    }
+                }
+                function available(list, current) {
+                    return installed ? list.filter(f => installed[f] || f === current) : list;
+                }
+                readonly property var uiFonts: available(allUi, win.settings.uiFont)
+                readonly property var monoFonts: available(allMono, win.settings.monoFont)
                 SettingRow {
                     label: "Interface"
                     hint: "The quick brown fox jumps over the lazy dog"
