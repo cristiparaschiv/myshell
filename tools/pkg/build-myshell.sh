@@ -60,7 +60,9 @@ install -Dm644 "$ROOT/config/fonts.conf" "$st/etc/fonts/local.conf"
 install -Dm644 "$ROOT/config/dconf-profile-user" "$st/etc/dconf/profile/user"
 install -Dm644 "$ROOT/config/dconf-myshell" "$st/etc/dconf/db/local.d/00-myshell"
 for v in 3.0 4.0; do install -Dm644 "$ROOT/config/gtk-settings.ini" "$st/etc/gtk-$v/settings.ini"; done
-install -Dm644 "$ROOT/config/foot.ini" "$st/etc/xdg/foot/foot.ini"
+# Files other packages own: shipped here, symlinked into place by postinst.
+DISP="$st/usr/share/myshell-desktop/displace"
+install -Dm644 "$ROOT/config/foot.ini" "$DISP/etc/xdg/foot/foot.ini"
 # boot
 install -d "$st/usr/share/plymouth/themes/myshell"
 install -m644 "$ROOT"/config/plymouth/myshell/* "$st/usr/share/plymouth/themes/myshell/"
@@ -68,9 +70,9 @@ install -Dm644 "$PKG/files/initramfs-splash" "$st/etc/initramfs-tools/conf.d/mys
 install -Dm644 "$PKG/files/grub.cfg" "$st/etc/default/grub.d/myshell.cfg"
 # apps
 install -Dm644 "$ROOT/config/firefox-policies.json" "$st/etc/firefox/policies/policies.json"
-install -Dm644 "$ROOT/config/thunar-uca.xml" "$st/etc/xdg/Thunar/uca.xml"
+install -Dm644 "$ROOT/config/thunar-uca.xml" "$DISP/etc/xdg/Thunar/uca.xml"
 install -Dm644 "$ROOT/config/thunar-accels.scm" "$st/etc/xdg/Thunar/accels.scm"
-install -Dm644 "$ROOT/config/thunar-volman.xml" "$st/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml"
+install -Dm644 "$ROOT/config/thunar-volman.xml" "$DISP/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml"
 {
   echo "[Default Applications]"
   for m in text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https x-scheme-handler/about; do echo "$m=firefox-esr.desktop"; done
@@ -85,7 +87,7 @@ install -Dm755 "$PKG/files/flatpak-setup" "$st/usr/libexec/myshell/flatpak-setup
 install -Dm644 "$PKG/files/myshell-flatpak-setup.service" "$st/usr/lib/systemd/system/myshell-flatpak-setup.service"
 # system
 install -Dm644 "$PKG/files/networkmanager.conf" "$st/etc/NetworkManager/conf.d/10-myshell.conf"
-install -Dm644 "$PKG/files/zramswap" "$st/etc/default/zramswap"
+install -Dm644 "$PKG/files/zram-generator.conf" "$st/etc/systemd/zram-generator.conf"
 install -Dm644 "$PKG/files/auto-upgrades.conf" "$st/etc/apt/apt.conf.d/52myshell-auto-upgrades"
 
 # IBM Plex (contrib) and Ubuntu (non-free) aren't in a default Debian install's
@@ -93,7 +95,7 @@ install -Dm644 "$PKG/files/auto-upgrades.conf" "$st/etc/apt/apt.conf.d/52myshell
 # Pre-Depends: the packages whose files we divert must be fully configured
 # before our preinst sets their conffiles aside (else dpkg leaves them half-
 # installed as .dpkg-new, and removing us can't give them back).
-EXTRA_CONTROL=$'Pre-Depends: greetd, foot, thunar-data, thunar-volman, zram-tools, nautilus\nRecommends: fonts-ibm-plex, fonts-ubuntu' \
+EXTRA_CONTROL=$'Pre-Depends: foot, thunar-data, thunar-volman, nautilus\nRecommends: fonts-ibm-plex, fonts-ubuntu\nConflicts: zram-tools\nReplaces: zram-tools' \
 MAINT="$PKG" mkdeb "$st" myshell-desktop "$V" all "the myshell desktop: a ready-to-use system" \
   "myshell-shell (>= $MYSHELL_VERSION), myshell-icon-themes, myshell-archive-keyring, niri (>= 26.04), quickshell (>= 0.3.2),
    xwayland-satellite, xwayland, greetd, accountsservice, dbus-user-session, libgl1-mesa-dri,
@@ -111,7 +113,7 @@ MAINT="$PKG" mkdeb "$st" myshell-desktop "$V" all "the myshell desktop: a ready-
    firefox-esr, gnome-text-editor, loupe, papers, celluloid, gnome-calculator, file-roller, gnome-disk-utility,
    cups, cups-browsed, ipp-usb, system-config-printer, flatpak, packagekit, xdg-utils, inotify-tools,
    isenkram-cli, pciutils, samba, wsdd2, acl, smbclient, ufw, unattended-upgrades,
-   fwupd, zram-tools, btop, lazygit, fzf, ripgrep, bat, eza, zoxide, fd-find, hunspell-en-us,
+   fwupd, systemd-zram-generator, btop, lazygit, fzf, ripgrep, bat, eza, zoxide, fd-find, hunspell-en-us,
    deja-dup, restic, poppler-utils, file" \
   "Everything the myshell desktop needs, configured: login and lock screen, boot splash," \
   "apps and file associations, printing, sharing, firewall, automatic updates."

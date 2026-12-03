@@ -13,7 +13,8 @@ OnFailure=plymouth-quit.service
 [Service]
 Type=simple
 ExecStartPre=-/bin/sh -c 'plymouth --ping && { plymouth display-message --text=myshell-fade; sleep 0.45; plymouth quit --retain-splash; } || true'
-ExecStart=greetd
+# Our own config file; greetd's /etc/greetd/config.toml is left alone.
+ExecStart=greetd --config /etc/greetd/myshell.toml
 IgnoreSIGPIPE=no
 SendSIGHUP=yes
 TimeoutStopSec=30s

@@ -1,11 +1,13 @@
 #!/bin/sh
-# Set other packages' files aside before ours are unpacked (see postrm).
+# Set other packages' files aside before ours are unpacked (see postinst/postrm).
+# Only plain (non-conffile) ownership is taken over: our versions live under
+# /usr/share/myshell-desktop/displace and are symlinked into place by postinst,
+# so dpkg never sees two packages' conffiles under one name.
 set -e
 case "$1" in
   install|upgrade)
     for f in /etc/xdg/foot/foot.ini /etc/xdg/Thunar/uca.xml \
-             /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml \
-             /etc/default/zramswap /etc/greetd/config.toml; do
+             /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml; do
       dpkg-divert --package myshell-desktop --add --rename --divert "$f.distrib" "$f" >/dev/null
     done
     # Nautilus comes with the GNOME screen-sharing portal; Files is Thunar.

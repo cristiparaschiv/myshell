@@ -10,14 +10,23 @@ command -v dconf >/dev/null && dconf update || true
 
 # ---- login: greetd. The first person's account is logged in at boot, into a
 # session that starts LOCKED (the lock screen is the login screen).
+# Our greetd.service runs greetd with its own config file (greetd's
+# /etc/greetd/config.toml stays untouched). Kept if it exists: an admin may
+# have chosen a different account.
 primary=$(humans | head -1)
-if [ ! -s /etc/greetd/config.toml ] || grep -q myshell /etc/greetd/config.toml; then
+if [ ! -s /etc/greetd/myshell.toml ]; then
   if [ -n "$primary" ]; then
-    sed "s/@PRIMARY_USER@/$primary/" "$SHARE/greetd.toml.in" > /etc/greetd/config.toml
+    sed "s/@PRIMARY_USER@/$primary/" "$SHARE/greetd.toml.in" > /etc/greetd/myshell.toml
   else   # no account yet: greeter only
-    sed '/^\[initial_session\]/,/^user = "@PRIMARY_USER@"/d' "$SHARE/greetd.toml.in" > /etc/greetd/config.toml
+    sed '/^\[initial_session\]/,/^user = "@PRIMARY_USER@"/d' "$SHARE/greetd.toml.in" > /etc/greetd/myshell.toml
   fi
 fi
+
+# ---- our versions of foot's and Thunar's system config (diverted in preinst) -------
+for f in /etc/xdg/foot/foot.ini /etc/xdg/Thunar/uca.xml \
+         /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml; do
+  ln -sfn "$SHARE/displace$f" "$f"
+done
 getent passwd _greetd >/dev/null && install -d -o _greetd -g _greetd /var/lib/greetd
 systemctl enable greetd.service >/dev/null 2>&1 || true
 systemctl set-default graphical.target >/dev/null 2>&1 || true
@@ -70,7 +79,7 @@ if [ -z "$2" ] && command -v ufw >/dev/null; then
 fi
 
 # ---- services ------------------------------------------------------------------------
-for u in zramswap.service power-profiles-daemon.service fwupd-refresh.timer unattended-upgrades.service \
+for u in power-profiles-daemon.service fwupd-refresh.timer unattended-upgrades.service \
          smbd.service wsdd2.service avahi-daemon.service myshell-flatpak-setup.service; do
   systemctl enable "$u" >/dev/null 2>&1 || true
 done
