@@ -433,7 +433,7 @@ FloatingWindow {
                 id: outputsReader
                 running: true
                 command: ["niri", "msg", "--json", "outputs"]
-                stdout: StdioCollector { onStreamFinished: dp.outputs = JSON.parse(text) }
+                stdout: StdioCollector { onStreamFinished: { try { dp.outputs = JSON.parse(text); } catch (e) { dp.outputs = ({}); } } }
             }
             PageTitle { text: "Displays" }
             // Re-read niri's layout shortly after a change (applies live).
