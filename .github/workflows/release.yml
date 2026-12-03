@@ -80,7 +80,7 @@ jobs:
           POOL=dist REPO=site KEY_ID="$fpr" PASSPHRASE_FILE="$RUNNER_TEMP/pass" \
             SEED_URL="$MYSHELL_REPO_URI" bash tools/pkg/publish.sh
           rm -rf "$GNUPGHOME" "$RUNNER_TEMP/pass"
-          cp installer/preseed.cfg site/ 2>/dev/null || true
+          cp installer/preseed.cfg site/
           sed "s|@REPO@|$MYSHELL_REPO_URI|g" tools/pkg/site-index.html > site/index.html
           ls -la site site/pool
       - uses: actions/upload-pages-artifact@v3
@@ -99,3 +99,52 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Installer ISOs: Debian's netinst + our preseed and key (installer/build-iso.sh).
+  # A tag attaches them to its GitHub Release; a manual run keeps them as artifacts.
+  iso:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Bootstrap
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates curl xorriso sqv debian-keyring >/dev/null
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          for a in amd64 arm64; do bash installer/build-iso.sh "$a" iso; done
+          ls -la iso
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type != 'tag'
+        with:
+          name: iso
+          path: iso/*
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type == 'tag'
+        with:
+          name: iso-release
+          path: iso/*
+          compression-level: 0
+          retention-days: 1
+
+  release:
+    needs: iso
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: iso-release
+          path: iso
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "myshell $TAG" --verify-tag \
+            --notes "Installer ISOs (Debian 13 netinst + myshell). Write one to a USB stick, boot it, and pick Graphical install: you choose language, network, account and disk; the rest is automatic. Needs internet during installation." \
+            iso/*
