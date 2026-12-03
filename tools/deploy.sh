@@ -10,4 +10,4 @@ if ! bash provision.sh 30 >"$log" 2>&1; then
   echo "DEPLOY FAILED (provision 30):"; grep -vE "DEBUG|INFO" "$log" | tail -15; exit 1
 fi
 rm -f "$log"
-sh /usr/local/share/myshell/scripts/restart-shell.sh
+sh /usr/share/myshell/scripts/restart-shell.sh

@@ -1532,7 +1532,7 @@ FloatingWindow {
             }
             Process {
                 running: true
-                command: ["sh", "-c", "find /usr/local/share/myshell/avatars \"$HOME/Pictures\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | head -60"]
+                command: ["sh", "-c", "find /usr/share/myshell/avatars \"$HOME/Pictures\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | head -60"]
                 stdout: StdioCollector { onStreamFinished: up.pictures = text.split("\n").filter(l => l) }
             }
             Process {

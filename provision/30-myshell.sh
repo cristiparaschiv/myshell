@@ -2,7 +2,7 @@
 # Install the shell (greeter + session), configs, and enable greetd.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-DEST=/usr/local/share/myshell
+DEST=/usr/share/myshell
 QSB=/usr/lib/qt6/bin/qsb
 
 # Shaders -> .qsb (GLSL ES for virgl/GLES, desktop GLSL for real GPUs).
@@ -26,10 +26,13 @@ sudo install -d "$DEST/config"
 sudo cp -r shell/. "$DEST/"
 sudo cp config/greeter-niri.kdl "$DEST/config/"
 sudo cp -r config/avatars "$DEST/avatars"
-sudo install -Dm644 config/myshell-settings.desktop /usr/local/share/applications/myshell-settings.desktop
-sudo install -Dm644 config/myshell-apps.desktop /usr/local/share/applications/myshell-apps.desktop
-sudo install -Dm644 config/myshell-shortcuts.desktop /usr/local/share/applications/myshell-shortcuts.desktop
-sudo install -Dm644 config/myshell-welcome.desktop /usr/local/share/applications/myshell-welcome.desktop
+sudo install -Dm644 config/bash-prompt.sh "$DEST/bash-prompt.sh"
+for d in settings apps shortcuts welcome; do
+  sudo install -Dm644 "config/myshell-$d.desktop" "/usr/share/applications/myshell-$d.desktop"
+done
+# Earlier versions installed under /usr/local (packages may not use it).
+sudo rm -rf /usr/local/share/myshell /usr/local/share/myshell-bash
+sudo rm -f /usr/local/share/applications/myshell-{settings,apps,shortcuts,welcome}.desktop
 sudo find "$DEST" -type d -exec chmod 755 {} + ; sudo find "$DEST" -type f -exec chmod 644 {} +
 chmod +x tools/*.sh
 
@@ -47,7 +50,7 @@ sudo install -Dm644 config/pam-myshell-lock /etc/pam.d/myshell-lock
 # has no ~/.config/niri/config.kdl), so every account gets the shell.
 # Based on niri's default: our shell instead of waybar, foot, our lock,
 # black background (matches the handoff), no startup hotkey popup.
-SHELL_QML=/usr/local/share/myshell/shell.qml
+SHELL_QML=/usr/share/myshell/shell.qml
 tmp=$(mktemp)
 # The shell starts with Flatpak's app dirs in XDG_DATA_DIRS (normally set by
 # /etc/profile.d/flatpak.sh in a login shell, which this session isn't), so

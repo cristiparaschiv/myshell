@@ -474,7 +474,7 @@ FloatingWindow {
             Process { running: true; command: ["id", "-u"]; stdout: StdioCollector { onStreamFinished: ps.uid = text.trim() } }
             Process {
                 running: true
-                command: ["sh", "-c", "find /usr/local/share/myshell/avatars \"$HOME/Pictures\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | head -14"]
+                command: ["sh", "-c", "find /usr/share/myshell/avatars \"$HOME/Pictures\" -maxdepth 2 -type f \\( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) 2>/dev/null | head -14"]
                 stdout: StdioCollector { onStreamFinished: ps.pictures = text.split("\n").filter(l => l) }
             }
             Process { id: setIcon; onExited: ps.rev++ }

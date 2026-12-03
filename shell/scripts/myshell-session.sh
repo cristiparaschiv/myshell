@@ -8,7 +8,7 @@
 #
 #   first start: MYSHELL_UNLOCKED from the session (greeter=1, autologin=0)
 #   restart:     kill "$(cat $XDG_RUNTIME_DIR/myshell/shell.pid)"
-SHELL_QML=/usr/local/share/myshell/shell.qml
+SHELL_QML=/usr/share/myshell/shell.qml
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 state="$XDG_RUNTIME_DIR/myshell"
 mkdir -p "$state"; chmod 700 "$state"
@@ -19,9 +19,10 @@ if [ -s "$state/supervisor.pid" ] && kill -0 "$(cat "$state/supervisor.pid")" 2>
   echo "myshell: supervisor already running" >&2; exit 0
 fi
 echo $$ > "$state/supervisor.pid"
+echo "$SHELL_QML" > "$state/supervisor.shell"
 
 child=""
-trap '[ -n "$child" ] && kill "$child" 2>/dev/null; rm -f "$state/supervisor.pid" "$state/shell.pid"; exit 0' TERM INT HUP
+trap '[ -n "$child" ] && kill "$child" 2>/dev/null; rm -f "$state/supervisor.pid" "$state/shell.pid" "$state/supervisor.shell"; exit 0' TERM INT HUP
 
 if [ "${MYSHELL_UNLOCKED:-}" = 1 ]; then echo unlocked; else echo locked; fi > "$state/lockstate"
 fails=0

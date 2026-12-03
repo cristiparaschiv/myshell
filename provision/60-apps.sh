@@ -16,7 +16,8 @@ sudo apt-get install -y -qq --no-install-recommends \
 
 # Privileged helper for the store's Essentials page (enable non-free sources,
 # accept the MS fonts licence), behind its own polkit action.
-sudo install -Dm755 config/myshell-sysconfig /usr/local/libexec/myshell-sysconfig
+sudo install -Dm755 config/myshell-sysconfig /usr/libexec/myshell/myshell-sysconfig
+sudo rm -f /usr/local/libexec/myshell-sysconfig   # earlier location
 sudo install -Dm644 config/org.myshell.sysconfig.policy /usr/share/polkit-1/actions/org.myshell.sysconfig.policy
 
 # System-wide default apps (users can override in ~/.config/mimeapps.list).
@@ -54,9 +55,10 @@ sudo install -Dm644 config/thunar-accels.scm /etc/xdg/Thunar/accels.scm
 sudo install -Dm644 config/thunar-volman.xml /etc/xdg/xfce4/xfconf/xfce-perchannel-xml/thunar-volman.xml
 
 # ---- Terminal: prompt + history ---------------------------------------------------
-sudo install -Dm644 config/bash-prompt.sh /usr/local/share/myshell-bash/prompt.sh
-grep -q myshell-bash /etc/bash.bashrc || \
-  printf '\n# myshell prompt and history\n[ -r /usr/local/share/myshell-bash/prompt.sh ] && . /usr/local/share/myshell-bash/prompt.sh\n' \
+# (The prompt file ships with the shell: /usr/share/myshell/bash-prompt.sh.)
+sudo sed -i 's|/usr/local/share/myshell-bash/prompt.sh|/usr/share/myshell/bash-prompt.sh|g' /etc/bash.bashrc
+grep -q 'myshell/bash-prompt.sh' /etc/bash.bashrc || \
+  printf '\n# myshell prompt and history\n[ -r /usr/share/myshell/bash-prompt.sh ] && . /usr/share/myshell/bash-prompt.sh\n' \
   | sudo tee -a /etc/bash.bashrc >/dev/null
 
 # ---- App settings defaults (Text Editor, Celluloid) live in the dconf db --------

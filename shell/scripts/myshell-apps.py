@@ -265,7 +265,7 @@ def cmd_refresh():
 
 # ---- non-free sources -------------------------------------------------------
 
-SYSCONFIG = "/usr/local/libexec/myshell-sysconfig"
+SYSCONFIG = "/usr/libexec/myshell/myshell-sysconfig"
 NONFREE_HINTS = ("nvidia", "firmware-", "-microcode", "mscorefonts", "steam-devices", "-non-free")
 
 

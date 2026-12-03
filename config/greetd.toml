@@ -11,5 +11,5 @@ user = "@PRIMARY_USER@"
 
 # After logout or "Other user…": the full greeter.
 [default_session]
-command = "niri -c /usr/local/share/myshell/config/greeter-niri.kdl"
+command = "niri -c /usr/share/myshell/config/greeter-niri.kdl"
 user = "_greetd"

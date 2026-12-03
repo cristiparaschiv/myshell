@@ -3,6 +3,6 @@ Type=Application
 Name=Welcome
 Comment=Set up network, location, look, picture and backups
 Icon=preferences-desktop
-Exec=quickshell ipc -p /usr/local/share/myshell/shell.qml call setup open
+Exec=quickshell ipc -p /usr/share/myshell/shell.qml call setup open
 Categories=Settings;
 Keywords=setup;tour;first run;getting started;onboarding;

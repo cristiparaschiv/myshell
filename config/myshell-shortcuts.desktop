@@ -3,6 +3,6 @@ Type=Application
 Name=Keyboard Shortcuts
 Comment=All the keys for windows, workspaces, apps and more
 Icon=preferences-desktop-keyboard-shortcuts
-Exec=quickshell ipc -p /usr/local/share/myshell/shell.qml call shortcuts toggle
+Exec=quickshell ipc -p /usr/share/myshell/shell.qml call shortcuts toggle
 Categories=Settings;
 Keywords=keys;hotkeys;keybindings;shortcuts;cheatsheet;

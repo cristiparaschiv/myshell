@@ -3,6 +3,6 @@ Type=Application
 Name=System Settings
 Comment=Appearance, displays, keyboard, power and users
 Icon=preferences-system
-Exec=quickshell ipc -p /usr/local/share/myshell/shell.qml call settings open
+Exec=quickshell ipc -p /usr/share/myshell/shell.qml call settings open
 Categories=Settings;
 Keywords=settings;preferences;display;wallpaper;keyboard;mouse;touchpad;power;avatar;

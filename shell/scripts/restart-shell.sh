@@ -4,11 +4,13 @@
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
 state="$XDG_RUNTIME_DIR/myshell"
-SHELL_QML=/usr/local/share/myshell/shell.qml
+SHELL_QML=/usr/share/myshell/shell.qml
 
 state_name() { [ "$(cat "$state/lockstate" 2>/dev/null)" = unlocked ] && echo unlocked || echo locked; }
 
-if [ -s "$state/supervisor.pid" ] && kill -0 "$(cat "$state/supervisor.pid")" 2>/dev/null; then
+sup=$(cat "$state/supervisor.pid" 2>/dev/null)
+# A supervisor for this installation: just restart the shell under it.
+if [ -n "$sup" ] && kill -0 "$sup" 2>/dev/null && [ "$(cat "$state/supervisor.shell" 2>/dev/null)" = "$SHELL_QML" ]; then
   old=$(cat "$state/shell.pid" 2>/dev/null)
   [ -n "$old" ] && kill "$old" 2>/dev/null
   # Wait for the supervisor to start the new one.
@@ -21,10 +23,14 @@ if [ -s "$state/supervisor.pid" ] && kill -0 "$(cat "$state/supervisor.pid")" 2>
   exit 0
 fi
 
-# No supervisor (older session): start one in its own user unit (niri refuses
-# to spawn anything while the session is locked). Lock state from the shell.
-locked=$(WAYLAND_DISPLAY=wayland-1 quickshell ipc -p "$SHELL_QML" call lock isLocked 2>/dev/null)
-[ "$locked" = false ] && unlocked=1 || unlocked=0   # unknown: be safe, start locked
+# No supervisor, or one running an older installation (e.g. a moved shell):
+# replace it with a new one in its own user unit (niri refuses to spawn
+# anything while the session is locked). Unlocked only if known to be.
+[ "$(cat "$state/lockstate" 2>/dev/null)" = unlocked ] && unlocked=1 || unlocked=0
+if [ -n "$sup" ] && kill -0 "$sup" 2>/dev/null; then
+  kill "$sup"      # its trap stops its shell too
+  i=0; while kill -0 "$sup" 2>/dev/null && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+fi
 sock=$(ls -t "$XDG_RUNTIME_DIR"/niri.wayland-*.sock 2>/dev/null | head -1)
 session=$(loginctl list-sessions --no-legend | awk -v u="$(id -un)" '$3 == u && $4 == "seat0" {print $1; exit}')
 pkill -u "$(id -u)" -x quickshell 2>/dev/null
@@ -33,5 +39,5 @@ sleep 0.5
 systemd-run --user --quiet --unit=myshell-recover --collect \
   --setenv=WAYLAND_DISPLAY=wayland-1 --setenv=NIRI_SOCKET="$sock" --setenv=XDG_CURRENT_DESKTOP=niri \
   --setenv=XDG_SESSION_ID="$session" --setenv=MYSHELL_UNLOCKED=$unlocked \
-  sh /usr/local/share/myshell/scripts/myshell-session.sh
+  sh /usr/share/myshell/scripts/myshell-session.sh
 echo "shell restarted ($( [ $unlocked = 1 ] && echo unlocked || echo locked ))"

@@ -4,8 +4,8 @@
 Thunar copies its config into ~/.config/Thunar the first time it runs, and a
 per-user file replaces the system one entirely. So the shell's custom actions
 (Quick Look, Copy Path, Share on Network, …) and the Space shortcut would be
-missing for anyone who opened Thunar before they were installed. This merges
-them in (matched by unique-id; the user's own actions are kept) and adds the
+missing (or stale) for anyone who opened Thunar before. This merges them in
+(matched by unique-id; the user's own actions are kept) and adds the
 Space -> Quick Look shortcut if it isn't set. Prints what changed.
 """
 import os
@@ -35,11 +35,20 @@ def merge_uca():
         if a.findtext("description") == "Example for a custom action" and "TerminalEmulator" in (a.findtext("command") or ""):
             user_root.remove(a)
             changed.append("removed Thunar's example terminal action")
+    mine = {a.findtext("unique-id"): a for a in user_root.findall("action")}
     for a in sys_tree.getroot().findall("action"):
         uid = a.findtext("unique-id")
-        if uid and uid.startswith("myshell-") and uid not in have:
+        if not uid or not uid.startswith("myshell-"):
+            continue
+        if uid not in have:
             user_root.append(a)
             changed.append(f"added action {a.findtext('name')}")
+        elif a.findtext("command") != mine[uid].findtext("command"):
+            # The shell's own actions (myshell-*) follow the system copy, e.g.
+            # when the shell moved; the user's own actions are never touched.
+            user_root.insert(list(user_root).index(mine[uid]), a)
+            user_root.remove(mine[uid])
+            changed.append(f"updated action {a.findtext('name')}")
     if changed:
         ET.indent(user_tree, space="\t")
         user_tree.write(USER_UCA, encoding="UTF-8", xml_declaration=True)

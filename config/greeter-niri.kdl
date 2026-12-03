@@ -18,4 +18,4 @@ layout {
 
 // When the greeter hands off to the session, Quickshell exits; quit niri so
 // greetd can start the user's session.
-spawn-at-startup "sh" "-c" "quickshell -p /usr/local/share/myshell/greeter.qml > /tmp/myshell-greeter.log 2>&1; niri msg action quit --skip-confirmation"
+spawn-at-startup "sh" "-c" "quickshell -p /usr/share/myshell/greeter.qml > /tmp/myshell-greeter.log 2>&1; niri msg action quit --skip-confirmation"

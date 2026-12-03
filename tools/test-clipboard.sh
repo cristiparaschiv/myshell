@@ -12,4 +12,4 @@ copy() { printf '%s' "$1" | setsid wl-copy </dev/stdin >/dev/null 2>&1; sleep 0.
 copy "sudo apt install firefox-esr"
 copy "The quick brown fox jumps over the lazy dog — clipboard history test."
 cliphist list | head -3
-quickshell ipc -p /usr/local/share/myshell/shell.qml call clipboard toggle
+quickshell ipc -p /usr/share/myshell/shell.qml call clipboard toggle

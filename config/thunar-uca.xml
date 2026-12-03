@@ -6,7 +6,7 @@
 	<name>Quick Look</name>
 	<submenu></submenu>
 	<unique-id>myshell-quicklook</unique-id>
-	<command>quickshell ipc -p /usr/local/share/myshell/shell.qml call quicklook preview %f</command>
+	<command>quickshell ipc -p /usr/share/myshell/shell.qml call quicklook preview %f</command>
 	<description>Preview without opening (Space)</description>
 	<range>1-1</range>
 	<patterns>*</patterns>
@@ -62,7 +62,7 @@
 	<name>Share on Network</name>
 	<submenu></submenu>
 	<unique-id>myshell-share</unique-id>
-	<command>sh /usr/local/share/myshell/scripts/share-folder.sh share %f</command>
+	<command>sh /usr/share/myshell/scripts/share-folder.sh share %f</command>
 	<description>Share this folder read-only with other computers on your network</description>
 	<range></range>
 	<patterns>*</patterns>
@@ -73,7 +73,7 @@
 	<name>Stop Sharing</name>
 	<submenu></submenu>
 	<unique-id>myshell-unshare</unique-id>
-	<command>sh /usr/local/share/myshell/scripts/share-folder.sh unshare %f</command>
+	<command>sh /usr/share/myshell/scripts/share-folder.sh unshare %f</command>
 	<description>Stop sharing this folder on the network</description>
 	<range></range>
 	<patterns>*</patterns>
