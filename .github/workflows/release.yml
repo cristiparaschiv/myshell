@@ -129,8 +129,34 @@ jobs:
           compression-level: 0
           retention-days: 1
 
-  release:
+  # Unattended install of the amd64 ISO in QEMU/KVM, then first-boot checks from inside.
+  install-test:
     needs: iso
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iso*
+          path: iso
+          merge-multiple: true
+      - name: KVM + QEMU
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils xorriso >/dev/null
+      - name: Install and first boot
+        run: bash installer/test-install.sh iso/*-amd64-netinst.iso
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-test-logs
+          path: '*.log'
+          retention-days: 7
+
+  release:
+    needs: install-test
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     permissions:
