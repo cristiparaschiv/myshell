@@ -273,11 +273,11 @@ ShellRoot {
             plugins: pluginManager
             pluginApi: pluginApiObject
             nightLight: settingsService
-            onLocationRequested: settingsWindow.show(4)
+            onLocationRequested: settingsWindow.show("Location & Weather")
             onConnectRequested: connectServer.show("")
             onShortcutsRequested: shortcuts.show()
-            onKeyboardSettingsRequested: settingsWindow.show(2)
-            onPowerSettingsRequested: settingsWindow.show(3)
+            onKeyboardSettingsRequested: settingsWindow.show("Keyboard & Mouse")
+            onPowerSettingsRequested: settingsWindow.show("Power & Lock")
             onLockRequested: root.lockNow()
             onSettingsRequested: settingsWindow.show()
         }
@@ -355,11 +355,8 @@ ShellRoot {
             { name: "New Wallpaper Pattern", keywords: "wallpaper background shuffle", icon: "wallpaper",
               run: () => settingsService.seed = Math.round(Math.random() * 1000) / 1000 },
         ])
-        .concat(["Appearance", "Displays", "Keyboard & Mouse", "Power & Lock", "Location & Weather", "Plugins", "Backups", "Users", "About"]
-            .map((page, i) => ({ name: page, keywords: "settings " + ["theme accent wallpaper fonts dock", "monitor resolution scale night light",
-                "layout language touchpad mouse", "battery sleep idle", "weather city", "extensions widgets", "backup restore time machine deja dup",
-                "avatar picture account",
-                "system info version"][i], icon: "settings", hint: "Settings", run: () => settingsWindow.show(i) })))
+        .concat(settingsWindow.pages.map(p => ({ name: p.label, keywords: "settings " + p.keywords, icon: "settings", hint: "Settings",
+                                                 run: () => settingsWindow.show(p.label) })))
         onConnectRequested: url => connectServer.show(url)
     }
 
@@ -390,8 +387,11 @@ ShellRoot {
     IpcHandler {
         target: "settings"
         function open(): void { settingsWindow.show(); }
-        // 0 Appearance, 1 Displays, 2 Keyboard & Mouse, 3 Power & Lock, 4 Location & Weather, 5 Plugins, 6 Backups, 7 Users, 8 About
+        // By position in the sidebar (0 = Appearance) …
         function openPage(index: int): void { settingsWindow.show(index); }
+        // … or by name: `call settings openNamed Printers`
+        function openNamed(name: string): void { settingsWindow.show(name); }
+        function pageCount(): int { return settingsWindow.pages.length; }
         // Same three assignments as picking a city in Settings.
         function setLocation(name: string, lat: real, lon: real): void {
             settingsService.locationName = name;

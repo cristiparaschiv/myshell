@@ -100,12 +100,15 @@ Scope {
         return "Windows";
     }
     readonly property var order: ["Apps & shell", "Windows", "Focus & move", "Workspaces", "Screenshots",
-                                  "Switching windows", "In the launcher", "Media & hardware keys", "System"]
+                                  "Switching windows", "Gestures", "In the launcher", "Media & hardware keys", "System"]
 
     // Keys that aren't niri binds.
     readonly property var extras: [
         { cat: "Switching windows", text: "Next / previous window (recent first)", keys: ["Alt+Tab", "Alt+Shift+Tab"] },
         { cat: "Switching windows", text: "Next window of the same app", keys: ["Alt+Grave"] },
+        { cat: "Gestures", text: "Switch workspace", keys: ["3 fingers ↑↓", "Super+Middle-drag ↑↓"] },
+        { cat: "Gestures", text: "Move between windows", keys: ["3 fingers ←→", "Super+Middle-drag ←→"] },
+        { cat: "Gestures", text: "Open / close the overview", keys: ["4 fingers ↑↓"] },
         { cat: "In the launcher", text: "Move through results", keys: ["Up", "Down"] },
         { cat: "In the launcher", text: "Open / copy the selected result", keys: ["Return"] },
         { cat: "In the launcher", text: "Emoji: start the search with a colon", keys: ["Colon"] },

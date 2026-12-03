@@ -6,21 +6,23 @@ cd "$(dirname "$0")/.."
 export DEBIAN_FRONTEND=noninteractive
 
 sudo apt-get install -y -qq --no-install-recommends \
-  avahi-daemon gvfs-backends samba wsdd2 acl ufw unattended-upgrades smbclient >/dev/null
+  avahi-daemon libnss-mdns gvfs-backends samba wsdd2 acl ufw unattended-upgrades smbclient >/dev/null
 
-# ---- sharing: every human account may create usershares -----------------------
-for u in $(awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ {print $1}' /etc/passwd); do
-  id -nG "$u" | grep -qw sambashare || sudo usermod -aG sambashare "$u"
+# ---- every person may share folders (sambashare) and manage printers (lpadmin) --
+for g in sambashare lpadmin; do
+  for u in $(awk -F: '$3 >= 1000 && $3 < 60000 && $7 !~ /(nologin|false)$/ {print $1}' /etc/passwd); do
+    id -nG "$u" | grep -qw "$g" || sudo usermod -aG "$g" "$u"
+  done
+  # New accounts too.
+  grep -q "^EXTRA_GROUPS=.*$g" /etc/adduser.conf 2>/dev/null || {
+    sudo sed -i 's/^#\?ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' /etc/adduser.conf
+    if grep -q '^#\?EXTRA_GROUPS=' /etc/adduser.conf; then
+      sudo sed -i "s/^#\?EXTRA_GROUPS=\"\(.*\)\"/EXTRA_GROUPS=\"\1 $g\"/" /etc/adduser.conf
+    else
+      echo "EXTRA_GROUPS=\"$g\"" | sudo tee -a /etc/adduser.conf >/dev/null
+    fi
+  }
 done
-# New accounts too.
-grep -q '^EXTRA_GROUPS=.*sambashare' /etc/adduser.conf 2>/dev/null || {
-  sudo sed -i 's/^#\?ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' /etc/adduser.conf
-  if grep -q '^#\?EXTRA_GROUPS=' /etc/adduser.conf; then
-    sudo sed -i 's/^#\?EXTRA_GROUPS="\(.*\)"/EXTRA_GROUPS="\1 sambashare"/' /etc/adduser.conf
-  else
-    echo 'EXTRA_GROUPS="sambashare"' | sudo tee -a /etc/adduser.conf >/dev/null
-  fi
-}
 sudo systemctl enable --now smbd wsdd2 avahi-daemon >/dev/null 2>&1
 
 # ---- firewall: block incoming, allow what this desktop offers on the LAN --------

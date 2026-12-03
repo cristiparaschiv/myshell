@@ -14,6 +14,12 @@ sudo apt-get install -y -qq --no-install-recommends \
   btop lazygit fzf ripgrep bat eza zoxide fd-find \
   hunspell-en-us hunspell-en-gb >/dev/null
 
+# The GNOME portal (screen sharing) depends on Nautilus, but Files is Thunar:
+# hide Nautilus everywhere (launcher, Open With, default apps). Hidden=true
+# also drops its file-type claims; D-Bus activation for the portal still works.
+printf '[Desktop Entry]\nType=Application\nName=Files (GNOME)\nHidden=true\n' |
+  sudo install -Dm644 /dev/stdin /usr/local/share/applications/org.gnome.Nautilus.desktop
+
 # ---- X11 apps: niri starts xwayland-satellite on demand if it's in PATH ----
 XWS_VERSION="${XWS_VERSION:-v0.8.3}"
 # (It has no --version output; a marker file records what's installed.)

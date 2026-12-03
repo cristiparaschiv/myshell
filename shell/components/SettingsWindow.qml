@@ -16,8 +16,10 @@ FloatingWindow {
     signal shortcutsRequested()
     property int page: 0
 
-    function show(pageIndex) {
-        if (pageIndex !== undefined) page = pageIndex;
+    // show(), show(index) or show("Printers")
+    function show(which) {
+        if (typeof which === "string") { const i = pages.findIndex(p => p.label === which); if (i >= 0) page = i; }
+        else if (which !== undefined && which >= 0 && which < pages.length) page = which;
         // Closing from the compositor (titlebar/Mod+Q) unmaps the window but
         // can leave `visible` true; cycle it so a new window is always created.
         visible = false;
@@ -32,15 +34,18 @@ FloatingWindow {
     color: "#151827"
 
     readonly property var pages: [
-        { icon: "palette", label: "Appearance" },
-        { icon: "monitor", label: "Displays" },
-        { icon: "keyboard", label: "Keyboard & Mouse" },
-        { icon: "battery_charging_full", label: "Power & Lock" },
-        { icon: "location_on", label: "Location & Weather" },
-        { icon: "extension", label: "Plugins" },
-        { icon: "backup", label: "Backups" },
-        { icon: "account_circle", label: "Users" },
-        { icon: "info", label: "About" },
+        // keywords: what the launcher matches to offer the page
+        { icon: "palette", label: "Appearance", keywords: "theme accent wallpaper fonts icons dock" },
+        { icon: "monitor", label: "Displays", keywords: "monitor screen resolution scale rotation arrange night light" },
+        { icon: "keyboard", label: "Keyboard & Mouse", keywords: "layout language touchpad mouse trackpad gestures" },
+        { icon: "print", label: "Printers", keywords: "printer print scanner" },
+        { icon: "battery_charging_full", label: "Power & Lock", keywords: "battery sleep idle power mode" },
+        { icon: "location_on", label: "Location & Weather", keywords: "weather city" },
+        { icon: "apps", label: "Default Apps", keywords: "default browser email open with file types" },
+        { icon: "extension", label: "Plugins", keywords: "extensions widgets" },
+        { icon: "backup", label: "Backups", keywords: "backup restore time machine deja dup" },
+        { icon: "account_circle", label: "Users", keywords: "avatar picture account" },
+        { icon: "info", label: "About", keywords: "system info version" },
     ]
 
     // ---- shared pieces -------------------------------------------------------
@@ -101,6 +106,28 @@ FloatingWindow {
         font { family: win.theme.font; pixelSize: 22; weight: Font.DemiBold }
         bottomPadding: 6
     }
+    component PillButton: Rectangle {
+        id: pill
+        property string text: ""
+        property bool primary: false
+        property bool danger: false
+        property bool busy: false
+        signal clicked()
+        width: pillLabel.implicitWidth + 24; height: 28; radius: 8
+        opacity: enabled ? 1 : 0.5
+        color: primary ? win.theme.accent
+             : danger ? Qt.rgba(0.95, 0.45, 0.45, pillHover.hovered ? 0.32 : 0.22)
+             : Qt.rgba(1, 1, 1, pillHover.hovered ? 0.14 : 0.08)
+        Text {
+            id: pillLabel
+            anchors.centerIn: parent
+            text: pill.busy ? "…" : pill.text
+            color: pill.primary ? "#0b0e1c" : pill.danger ? "#ffb4b4" : win.theme.text
+            font { family: win.theme.font; pixelSize: 12; weight: Font.DemiBold }
+        }
+        HoverHandler { id: pillHover; cursorShape: Qt.PointingHandCursor }
+        TapHandler { enabled: !pill.busy; onTapped: pill.clicked() }
+    }
 
     // ---- layout ----------------------------------------------------------------
     Rectangle {
@@ -158,7 +185,11 @@ FloatingWindow {
             id: pageLoader
             x: 28; y: 24
             width: parent.width - 56
-            sourceComponent: [appearancePage, displaysPage, inputPage, powerPage, locationPage, pluginsPage, backupsPage, usersPage, aboutPage][win.page]
+            sourceComponent: ({
+                "Appearance": appearancePage, "Displays": displaysPage, "Keyboard & Mouse": inputPage, "Printers": printersPage,
+                "Power & Lock": powerPage, "Location & Weather": locationPage, "Default Apps": defaultAppsPage,
+                "Plugins": pluginsPage, "Backups": backupsPage, "Users": usersPage, "About": aboutPage,
+            })[win.pages[win.page].label]
         }
     }
 
@@ -798,6 +829,21 @@ FloatingWindow {
                     UiSwitch { theme: win.theme; checked: win.settings.naturalScroll; onToggled: c => win.settings.naturalScroll = c }
                 }
                 SettingRow {
+                    label: "Right-click"
+                    hint: "On a touchpad."
+                    UiSegmented {
+                        theme: win.theme
+                        value: win.settings.clickMethod
+                        options: [{ value: "clickfinger", label: "Two-finger click" }, { value: "button-areas", label: "Bottom-right corner" }]
+                        onPicked: v => win.settings.clickMethod = v
+                    }
+                }
+                SettingRow {
+                    label: "Ignore touchpad while typing"
+                    hint: "Stops accidental clicks from your palms."
+                    UiSwitch { theme: win.theme; checked: win.settings.disableWhileTyping; onToggled: c => win.settings.disableWhileTyping = c }
+                }
+                SettingRow {
                     label: "Pointer speed"
                     Slider {
                         width: 200
@@ -807,6 +853,213 @@ FloatingWindow {
                         onMoved: v => win.settings.pointerSpeed = Math.round((v * 2 - 1) * 20) / 20
                     }
                 }
+                SettingRow {
+                    label: "Scrolling speed"
+                    hint: "Touchpad."
+                    Slider {
+                        width: 200
+                        theme: win.theme
+                        icon: "swap_vert"
+                        // 0.25x … 2x
+                        value: (win.settings.scrollSpeed - 0.25) / 1.75
+                        onMoved: v => win.settings.scrollSpeed = Math.round((0.25 + v * 1.75) * 20) / 20
+                    }
+                }
+            }
+
+            Card {
+                heading: "GESTURES"
+                Repeater {
+                    model: [
+                        { icon: "swipe_vertical", text: "Switch workspace", how: "Swipe up or down with three fingers" },
+                        { icon: "swipe", text: "Move between windows", how: "Swipe left or right with three fingers" },
+                        { icon: "grid_view", text: "Overview of all windows", how: "Swipe up with four fingers (down to close)" },
+                        { icon: "mouse", text: "With a mouse", how: "Hold Super and drag with the middle button" },
+                    ]
+                    Item {
+                        required property var modelData
+                        width: parent.width; height: 52
+                        Rectangle {
+                            id: gIcon
+                            anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                            width: 34; height: 34; radius: 10
+                            color: Qt.rgba(win.theme.accent.r, win.theme.accent.g, win.theme.accent.b, 0.16)
+                            Text { anchors.centerIn: parent; text: modelData.icon; color: win.theme.accent; font { family: win.theme.iconFont; pixelSize: 20 } }
+                        }
+                        Column {
+                            anchors { left: gIcon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                            Text { text: modelData.text; color: win.theme.text; font { family: win.theme.font; pixelSize: 13 } }
+                            Text { text: modelData.how; color: win.theme.textDim; font { family: win.theme.font; pixelSize: 11 } }
+                        }
+                    }
+                }
+                Item { width: 1; height: 6 }
+            }
+        }
+    }
+
+    // ---- Printers -------------------------------------------------------------------
+    Component {
+        id: printersPage
+        Column {
+            id: pr
+            spacing: 14
+            property var printers: []
+            property var nearby: []
+            property bool searching: false
+            property string message: ""
+            property string busy: ""                 // printer name / uri being worked on
+            property string confirmRemove: ""
+            readonly property string helper: Quickshell.shellDir + "/scripts/printers.py"
+            function refresh() { if (!lister.running) lister.running = true; }
+            function search() { if (finder.running) return; searching = true; finder.running = true; }
+            function act(args, key) {
+                if (actor.running) return;
+                busy = key; message = "";
+                actor.command = ["python3", "-I", helper].concat(args);
+                actor.running = true;
+            }
+            Component.onCompleted: { refresh(); search(); }
+            Timer { interval: 4000; running: true; repeat: true; onTriggered: pr.refresh() }
+            Timer { interval: 30000; running: true; repeat: true; onTriggered: pr.search() }
+            Process {
+                id: lister
+                command: ["python3", "-I", pr.helper, "list"]
+                stdout: StdioCollector { onStreamFinished: { try { pr.printers = JSON.parse(text); } catch (e) {} } }
+            }
+            Process {
+                id: finder
+                command: ["python3", "-I", pr.helper, "discover"]
+                stdout: StdioCollector {
+                    onStreamFinished: { try { pr.nearby = JSON.parse(text); } catch (e) { pr.nearby = []; } pr.searching = false; }
+                }
+            }
+            Process {
+                id: actor
+                stderr: StdioCollector { onStreamFinished: if (text.trim()) pr.message = text.trim().split("\n")[0] }
+                onExited: { pr.busy = ""; pr.confirmRemove = ""; pr.refresh(); pr.search(); }
+            }
+
+            PageTitle { text: "Printers" }
+
+            Card {
+                // Empty state
+                Item {
+                    visible: pr.printers.length === 0
+                    width: parent.width; height: 76
+                    Text {
+                        id: noPrIcon
+                        anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
+                        text: "print"; color: win.theme.textDim
+                        font { family: win.theme.iconFont; pixelSize: 30 }
+                    }
+                    Column {
+                        anchors { left: noPrIcon.right; leftMargin: 14; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                        Text { text: "No printers added"; color: win.theme.text; font { family: win.theme.font; pixelSize: 14; weight: Font.DemiBold } }
+                        Text {
+                            width: parent.width; wrapMode: Text.Wrap
+                            text: "Printers on your network work from any app's Print dialog. Add one below to keep it, set it as the default, or print a test page."
+                            color: win.theme.textDim; font { family: win.theme.font; pixelSize: 11 }
+                        }
+                    }
+                }
+                Repeater {
+                    model: pr.printers
+                    Item {
+                        id: prRow
+                        required property var modelData
+                        readonly property var p: modelData
+                        width: parent.width; height: 72
+                        Rectangle {
+                            id: prIcon
+                            anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                            width: 40; height: 40; radius: 12
+                            color: Qt.rgba(win.theme.accent.r, win.theme.accent.g, win.theme.accent.b, 0.16)
+                            Text { anchors.centerIn: parent; text: "print"; color: win.theme.accent; font { family: win.theme.iconFont; pixelSize: 22 } }
+                        }
+                        Column {
+                            anchors { left: prIcon.right; leftMargin: 12; right: prActions.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            spacing: 2
+                            Text {
+                                width: parent.width; elide: Text.ElideRight
+                                text: prRow.p.info; color: win.theme.text
+                                font { family: win.theme.font; pixelSize: 13; weight: Font.DemiBold }
+                            }
+                            Text {
+                                width: parent.width; elide: Text.ElideRight
+                                text: [({ idle: "Ready", printing: "Printing", paused: "Paused" })[prRow.p.state] || prRow.p.state,
+                                       prRow.p.default ? "Default" : "",
+                                       prRow.p.jobs ? prRow.p.jobs + (prRow.p.jobs === 1 ? " job" : " jobs") + " waiting" : "",
+                                       prRow.p.location].filter(x => x).join("  ·  ")
+                                color: prRow.p.state === "paused" ? "#f0cf8a" : win.theme.textDim
+                                font { family: win.theme.font; pixelSize: 11 }
+                            }
+                        }
+                        Row {
+                            id: prActions
+                            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                            spacing: 6
+                            PillButton { visible: !prRow.p.default; text: "Make Default"; busy: pr.busy === prRow.p.name + ":default"
+                                         onClicked: pr.act(["default", prRow.p.name], prRow.p.name + ":default") }
+                            PillButton { text: "Test Page"; busy: pr.busy === prRow.p.name + ":test"
+                                         onClicked: pr.act(["test", prRow.p.name], prRow.p.name + ":test") }
+                            PillButton { text: "Queue…"
+                                         onClicked: Quickshell.execDetached(["system-config-printer", "--show-jobs", prRow.p.name]) }
+                            PillButton {
+                                danger: true
+                                text: pr.confirmRemove === prRow.p.name ? "Confirm" : "Remove"
+                                busy: pr.busy === prRow.p.name + ":remove"
+                                onClicked: {
+                                    if (pr.confirmRemove !== prRow.p.name) { pr.confirmRemove = prRow.p.name; return; }
+                                    pr.act(["remove", prRow.p.name], prRow.p.name + ":remove");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text {
+                visible: pr.message !== ""
+                width: parent.width; wrapMode: Text.Wrap
+                text: pr.message; color: "#ffb4b4"
+                font { family: win.theme.font; pixelSize: 12 }
+            }
+
+            Card {
+                heading: "NEARBY"
+                Item {
+                    width: parent.width; height: 40
+                    visible: pr.nearby.length === 0
+                    Text {
+                        anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                        text: pr.searching ? "Looking for printers…" : "No other printers found on your network or USB."
+                        color: win.theme.textDim
+                        font { family: win.theme.font; pixelSize: 12 }
+                    }
+                }
+                Repeater {
+                    model: pr.nearby
+                    SettingRow {
+                        required property var modelData
+                        label: modelData.name
+                        hint: modelData.uri.startsWith("ipp://") || modelData.uri.startsWith("ipps://") || modelData.uri.startsWith("dnssd://")
+                              ? (modelData.uri.indexOf("usb") >= 0 ? "USB" : "Network") : "USB"
+                        PillButton { primary: true; text: "Add"; busy: pr.busy === modelData.uri
+                                     onClicked: pr.act(["add", modelData.uri, modelData.name], modelData.uri) }
+                    }
+                }
+                Row {
+                    x: 16; spacing: 8; topPadding: 4; bottomPadding: 14
+                    PillButton { text: pr.searching ? "Searching…" : "Search Again"; enabled: !pr.searching; onClicked: pr.search() }
+                    PillButton { text: "Other Printer…"; onClicked: Quickshell.execDetached(["system-config-printer"]) }
+                }
+            }
+            Text {
+                width: parent.width; wrapMode: Text.Wrap
+                text: "Modern printers (AirPrint / IPP Everywhere, network or USB) need no drivers. For older ones, “Other Printer…” lets you pick a driver."
+                color: win.theme.textDim
+                font { family: win.theme.font; pixelSize: 12 }
             }
         }
     }
@@ -1003,6 +1256,71 @@ FloatingWindow {
                 width: parent.width
                 wrapMode: Text.Wrap
                 text: "Forecasts by Open-Meteo (no account needed). “Detect automatically” asks ipapi.co for an approximate location based on your network address."
+                color: win.theme.textDim
+                font { family: win.theme.font; pixelSize: 12 }
+            }
+        }
+    }
+
+    // ---- Default Apps ---------------------------------------------------------------
+    Component {
+        id: defaultAppsPage
+        Column {
+            id: da
+            spacing: 14
+            property var cats: []
+            readonly property string helper: Quickshell.shellDir + "/scripts/default-apps.py"
+            function refresh() { if (!daList.running) daList.running = true; }
+            Component.onCompleted: refresh()
+            Process {
+                id: daList
+                command: ["python3", "-I", da.helper, "list"]
+                stdout: StdioCollector { onStreamFinished: { try { da.cats = JSON.parse(text); } catch (e) {} } }
+            }
+            Process { id: daSet; onExited: da.refresh() }
+
+            PageTitle { text: "Default Apps" }
+            Card {
+                Repeater {
+                    model: da.cats
+                    Item {
+                        id: daRow
+                        required property var modelData
+                        readonly property var c: modelData
+                        width: parent.width; height: 56
+                        Rectangle {
+                            id: daIcon
+                            anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                            width: 32; height: 32; radius: 9
+                            color: Qt.rgba(win.theme.accent.r, win.theme.accent.g, win.theme.accent.b, 0.16)
+                            Text { anchors.centerIn: parent; text: daRow.c.icon; color: win.theme.accent; font { family: win.theme.iconFont; pixelSize: 18 } }
+                        }
+                        Text {
+                            anchors { left: daIcon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                            text: daRow.c.label; color: win.theme.text
+                            font { family: win.theme.font; pixelSize: 13 }
+                        }
+                        UiDropdown {
+                            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                            visible: daRow.c.apps.length > 0
+                            theme: win.theme; window: win
+                            value: daRow.c.current
+                            options: daRow.c.apps.map(a => ({ value: a.id, label: a.name }))
+                            onPicked: v => { daSet.command = ["python3", "-I", da.helper, "set", daRow.c.key, v]; daSet.running = true; }
+                        }
+                        PillButton {
+                            anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
+                            visible: daRow.c.apps.length === 0
+                            text: daRow.c.key === "mail" ? "Get an Email App…" : "Find an App…"
+                            onClicked: Quickshell.execDetached(["quickshell", "ipc", "-p", Quickshell.shellDir + "/shell.qml", "call", "apps", "openPage",
+                                                                daRow.c.key === "mail" ? "communication" : "discover"])
+                        }
+                    }
+                }
+            }
+            Text {
+                width: parent.width; wrapMode: Text.Wrap
+                text: "Each choice covers every file type of its kind (for Images: JPEG, PNG, WebP, …). Apps you install from the App Store show up here."
                 color: win.theme.textDim
                 font { family: win.theme.font; pixelSize: 12 }
             }

@@ -26,6 +26,9 @@ Item {
     property alias layoutPerWindow: cfg.layoutPerWindow      // remember the layout per window
     property alias tapToClick: cfg.tapToClick
     property alias naturalScroll: cfg.naturalScroll
+    property alias disableWhileTyping: cfg.disableWhileTyping
+    property alias clickMethod: cfg.clickMethod           // clickfinger (two-finger click) | button-areas
+    property alias scrollSpeed: cfg.scrollSpeed
     property alias pointerSpeed: cfg.pointerSpeed            // -1..1
     property alias outputs: cfg.outputs                      // { name: { mode: "WxH@R", scale: n } }
     property alias locationName: cfg.locationName            // "" = no location
@@ -125,6 +128,9 @@ Item {
             property bool layoutPerWindow: false
             property bool tapToClick: true
             property bool naturalScroll: true
+            property bool disableWhileTyping: true
+            property string clickMethod: "clickfinger"
+            property real scrollSpeed: 1.0
             property real pointerSpeed: 0
             property var outputs: ({})
             property string locationName: ""
@@ -162,6 +168,9 @@ Item {
         L.push("    touchpad {");
         if (tapToClick) L.push("        tap");
         if (naturalScroll) L.push("        natural-scroll");
+        if (disableWhileTyping) L.push("        dwt");
+        L.push("        click-method \"" + (clickMethod === "button-areas" ? "button-areas" : "clickfinger") + "\"");
+        L.push("        scroll-factor " + Number(scrollSpeed).toFixed(2));
         L.push("        accel-speed " + pointerSpeed.toFixed(2));
         L.push("    }");
         L.push("    mouse {");

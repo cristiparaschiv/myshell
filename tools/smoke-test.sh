@@ -32,7 +32,9 @@ run() {   # $1 = MYSHELL_UNLOCKED
 }
 # Unlocked: every surface.
 run 1
-for p in 0 1 2 3 4 5 6 7 8; do q settings openPage $p; done
+n=$(quickshell ipc -p "$QML" call settings pageCount 2>/dev/null || echo 11)
+p=0; while [ $p -lt "$n" ]; do q settings openPage $p; sleep 0.8; p=$((p + 1)); done
+sleep 4   # let pages that load data (printers, default apps) finish
 grim "$T/settings.png" 2>/dev/null
 q apps open; q launcher toggle; q launcher toggle; q launcher search "2+2"; q launcher toggle
 q shortcuts toggle; q shortcuts toggle; q clipboard toggle; q clipboard toggle
