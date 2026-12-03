@@ -34,7 +34,7 @@ for role in "$@"; do
       [ -d "$SRC/niri" ] || git clone -q --depth 1 --branch "v$NIRI_VERSION" https://github.com/YaLTeR/niri "$SRC/niri"
       # ...and validated with the niri we ship: the one just built, else the published one.
       if ! command -v niri >/dev/null; then
-        nd=$(mktemp -d); deb=$(ls "${OUT:-$HOME/myshell-dist/pool}"/niri_*_"$ARCH".deb 2>/dev/null | head -1)
+        nd=$(mktemp -d); deb=$(ls "${OUT:-$HOME/myshell-dist/pool}"/niri_*_"$ARCH".deb 2>/dev/null | head -1 || true)
         if [ -z "$deb" ]; then
           deb="$nd/niri.deb"
           curl -fsS -o "$deb" "${MYSHELL_REPO_URI%/}/$(printf '%s\n\n' "$published" | awk -v a="$ARCH" '
