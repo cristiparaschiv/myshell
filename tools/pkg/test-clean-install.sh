@@ -13,7 +13,7 @@ command -v debootstrap >/dev/null || sudo apt-get install -y -qq debootstrap >/d
 # /sys (cgroups!) or /dev/pts -- a shared rbind would.
 cleanup() {
   [ -d "$R" ] || return 0
-  findmnt -rn -o TARGET | grep "^$R/" | sort -r | while read -r m; do
+  findmnt -rn -o TARGET | { grep "^$R/" || true; } | sort -r | while read -r m; do
     sudo umount "$m" 2>/dev/null || sudo umount -l "$m" 2>/dev/null || true
   done
 }

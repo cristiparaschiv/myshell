@@ -88,6 +88,15 @@ done
 grep -q 'myshell/bash-prompt.sh' /etc/bash.bashrc || \
   printf '\n# myshell prompt and history\n[ -r /usr/share/myshell/bash-prompt.sh ] && . /usr/share/myshell/bash-prompt.sh\n' >> /etc/bash.bashrc
 
+# ---- diversions earlier builds made and this one no longer needs --------------------------
+# (zram moved to zram-generator; greetd now runs with its own --config file.)
+for f in /etc/default/zramswap /etc/greetd/config.toml; do
+  if dpkg-divert --list "$f" | grep -q myshell-desktop; then
+    rm -f "$f"
+    dpkg-divert --package myshell-desktop --remove --rename --divert "$f.distrib" "$f" >/dev/null
+  fi
+done
+
 # ---- leftovers from script-based (pre-package) installs ---------------------------------
 rm -f /usr/local/share/applications/org.gnome.Nautilus.desktop
 for l in bat fd; do [ -L "/usr/local/bin/$l" ] && rm -f "/usr/local/bin/$l"; done
