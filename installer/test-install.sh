@@ -13,7 +13,7 @@ KVM=(-enable-kvm -cpu host -smp 4 -m 4096)
 
 # The main preseed's late_command, plus: the reporting service.
 main_late=$(awk '/^d-i preseed\/late_command/ {on=1} on {print} on && !/\\$/ {exit}' "$ROOT/installer/preseed.cfg" \
-  | sed 's/^d-i preseed\/late_command string //' | tr -d '\\\n' | tr -s ' ')
+  | sed 's/^d-i preseed\/late_command string //; s/\\$//' | tr -d '\n' | tr -s ' ')
 cat > "$W/report.sh" <<'EOF'
 #!/bin/sh
 # First-boot checks, printed to the serial console.
@@ -78,7 +78,17 @@ timeout 3600 qemu-system-x86_64 "${KVM[@]}" -nographic -no-reboot \
   -drive file="$W/disk.qcow2",if=virtio -cdrom "$ISO" -nic user,model=virtio-net-pci \
   -kernel "$W/vmlinuz" -initrd "$W/initrd.gz" \
   -append "auto=true priority=critical locale=en_US.UTF-8 keymap=us hostname=myshell-test domain= preseed/file=/cdrom/preseed.cfg url=http://10.0.2.2:8765/test.cfg console=ttyS0,115200 DEBIAN_FRONTEND=text ---" \
-  > install.log 2>&1 || { echo "install did not finish"; tail -40 install.log; exit 1; }
+  > install.log 2>&1 &
+qemu=$!
+# Unattended means no questions: the installer stopping at one is a failure, now.
+while kill -0 "$qemu" 2>/dev/null; do
+  if grep -qaE "Press enter to continue|Prompt: '\?' for help" install.log; then
+    kill "$qemu"; echo "the installer stopped at a question:"
+    sed -E 's/\x1b\[[0-9;?]*[a-zA-Z]//g' install.log | tr -s ' ' | grep -av 'installer' | tail -25; exit 1
+  fi
+  sleep 10
+done
+wait "$qemu" || { echo "install did not finish"; tail -40 install.log; exit 1; }
 echo "   done in $(( ($(date +%s) - start) / 60 )) min"
 
 echo "== first boot (log: boot.log)"
