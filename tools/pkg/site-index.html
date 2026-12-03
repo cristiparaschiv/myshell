@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>myshell apt repository</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fafafa; --fg: #1d1d1f; --muted: #6e6e73; --code: #ececf0; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161618; --fg: #f2f2f7; --muted: #a1a1a6; --code: #26262a; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; }
+  main { max-width: 44rem; margin: 0 auto; padding: 3rem 1rem; }
+  p { color: var(--muted); }
+  pre { background: var(--code); padding: 1rem; border-radius: 10px; overflow-x: auto; font-size: 14px; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+<h1>myshell</h1>
+<p>A macOS-like desktop for Debian 13 (niri + Quickshell). This is its signed apt repository.
+Source: <a href="https://github.com/cristiparaschiv/myshell">github.com/cristiparaschiv/myshell</a>.</p>
+<h2>Install on Debian 13</h2>
+<pre>sudo curl -fsSo /usr/share/keyrings/myshell-archive-keyring.gpg @REPO@myshell-archive-keyring.gpg
+printf 'Types: deb\nURIs: @REPO@\nSuites: ./\nSigned-By: /usr/share/keyrings/myshell-archive-keyring.gpg\n' \
+  | sudo tee /etc/apt/sources.list.d/myshell.sources
+sudo apt update && sudo apt install myshell-desktop</pre>
+<p>Packages: <a href="Packages">Packages</a></p>
+</main>
+</body>
+</html>

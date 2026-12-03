@@ -1,0 +1,101 @@
+# Build every package for amd64 and arm64 on Debian 13, sign the apt repository and
+# publish it to GitHub Pages (https://cristiparaschiv.github.io/myshell/).
+# Runs on a version tag (git tag v0.2.0 && git push origin v0.2.0) or by hand.
+# Only source lives in git: the site is uploaded as a Pages artifact, so .debs never
+# enter the history. Packages already published at the same version aren't rebuilt.
+name: release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  MYSHELL_REPO_URI: https://cristiparaschiv.github.io/myshell/
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  build:
+    name: build (${{ matrix.arch }})
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-24.04,     roles: arch all }
+          - { arch: arm64, runner: ubuntu-24.04-arm, roles: arch }
+    runs-on: ${{ matrix.runner }}
+    container: debian:trixie
+    env:
+      OUT: ${{ github.workspace }}/dist
+    steps:
+      - name: Bootstrap
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git sudo ca-certificates curl >/dev/null
+      - uses: actions/checkout@v4
+      - name: Build machine
+        run: bash provision/00-base.sh
+      - name: Build packages
+        run: bash tools/pkg/ci-build.sh ${{ matrix.roles }}
+      - name: Collect
+        run: mkdir -p "$OUT" && ls -la "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debs-${{ matrix.arch }}
+          path: dist/*.deb
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - name: Bootstrap
+        run: apt-get update -qq && apt-get install -y -qq --no-install-recommends git ca-certificates curl gnupg apt-utils dpkg-dev >/dev/null
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: debs-*
+          path: dist
+          merge-multiple: true
+      - name: Sign and assemble the repository
+        env:
+          SIGNING_KEY: ${{ secrets.MYSHELL_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.MYSHELL_SIGNING_PASSPHRASE }}
+        run: |
+          set -eu
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"; mkdir -m 700 "$GNUPGHOME"
+          printf '%s' "$SIGNING_PASSPHRASE" > "$RUNNER_TEMP/pass"
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          fpr=$(gpg --with-colons --list-secret-keys | awk -F: '/^fpr/ {print $10; exit}')
+          # The key that signs must be the one installed machines trust.
+          gpg --export "$fpr" | cmp -s - config/myshell-archive-keyring.gpg \
+            || { echo "signing key does not match config/myshell-archive-keyring.gpg"; exit 1; }
+          mkdir -p dist
+          POOL=dist REPO=site KEY_ID="$fpr" PASSPHRASE_FILE="$RUNNER_TEMP/pass" \
+            SEED_URL="$MYSHELL_REPO_URI" bash tools/pkg/publish.sh
+          rm -rf "$GNUPGHOME" "$RUNNER_TEMP/pass"
+          cp installer/preseed.cfg site/ 2>/dev/null || true
+          sed "s|@REPO@|$MYSHELL_REPO_URI|g" tools/pkg/site-index.html > site/index.html
+          ls -la site site/pool
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -3,13 +3,15 @@
 #   myshell-shell            the Quickshell shell, scripts, desktop entries, helper
 #   myshell-desktop          system config + every app/service it relies on
 #   myshell-archive-keyring  the apt source + key, so updates keep coming
-# MYSHELL_REPO_URI sets the apt source the keyring package configures.
+# The keyring package configures the apt source: by default the published repo and
+# the release key in config/. A local test repo sets MYSHELL_REPO_URI and MYSHELL_KEYRING.
 #   build-myshell.sh [shell] [desktop] [keyring]     (default: all three)
 . "$(dirname "$0")/lib.sh"
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 PKG="$ROOT/packaging/myshell-desktop"
 V="$MYSHELL_VERSION+$(date -u +%Y%m%d.%H%M%S)"
-REPO_URI="${MYSHELL_REPO_URI:-file:/srv/myshell/repo}"
+REPO_URI="${MYSHELL_REPO_URI:-https://cristiparaschiv.github.io/myshell/}"
+KEYRING="${MYSHELL_KEYRING:-$ROOT/config/myshell-archive-keyring.gpg}"
 
 want() { [ $# -eq 0 ] && return 0; for w in "${WANT[@]}"; do [ "$w" = "$1" ] && return 0; done; return 1; }
 WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(shell desktop keyring)
@@ -124,7 +126,7 @@ fi
 if want keyring; then
 # ---- myshell-archive-keyring ---------------------------------------------------------------
 st=$(mktemp -d)
-install -Dm644 "$ROOT/config/myshell-archive-keyring.gpg" "$st/usr/share/keyrings/myshell-archive-keyring.gpg"
+install -Dm644 "$KEYRING" "$st/usr/share/keyrings/myshell-archive-keyring.gpg"
 install -d "$st/etc/apt/sources.list.d"
 printf 'Types: deb\nURIs: %s\nSuites: ./\nSigned-By: /usr/share/keyrings/myshell-archive-keyring.gpg\n' "$REPO_URI" \
   > "$st/etc/apt/sources.list.d/myshell.sources"

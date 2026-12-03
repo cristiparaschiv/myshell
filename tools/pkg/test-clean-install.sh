@@ -33,7 +33,7 @@ chr() { sudo chroot "$R" env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 "$@"; }
 
 echo "== installer-style setup: a person's account, then our repo"
 chr useradd -m -s /bin/bash -u 1000 alice
-sudo install -Dm644 "$(dirname "$0")/../../config/myshell-archive-keyring.gpg" "$R/usr/share/keyrings/myshell-archive-keyring.gpg"
+sudo install -Dm644 "$REPO/myshell-archive-keyring.gpg" "$R/usr/share/keyrings/myshell-archive-keyring.gpg"
 printf 'Types: deb\nURIs: file:/srv/myshell/repo\nSuites: ./\nSigned-By: /usr/share/keyrings/myshell-archive-keyring.gpg\n' \
   | sudo tee "$R/etc/apt/sources.list.d/myshell.sources" >/dev/null
 chr apt-get update -qq
