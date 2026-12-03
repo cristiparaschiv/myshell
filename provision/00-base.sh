@@ -18,7 +18,9 @@ sudo apt-get install -y -qq --no-install-recommends \
   qt6-wayland-dev qt6-wayland-private-dev qt6-shadertools-dev qt6-svg-dev \
   libcli11-dev spirv-tools libjemalloc-dev libpolkit-agent-1-dev libglib2.0-dev libpam0g-dev \
   `# shell build/test: shaders, QML syntax check, headless smoke test` \
-  qt6-declarative-dev-tools sway grim cups-ipp-utils >/dev/null
+  qt6-declarative-dev-tools sway grim cups-ipp-utils \
+  `# icon themes (their install scripts build icon caches)` \
+  gtk-update-icon-cache >/dev/null
 
 # Rust toolchain (Debian's rustc is usually older than niri's minimum).
 if ! command -v cargo >/dev/null && [ ! -x "$HOME/.cargo/bin/cargo" ]; then

@@ -7,7 +7,9 @@ st=$(mktemp -d); ICONS="$st/usr/share/icons"; mkdir -p "$ICONS"
 theme() {   # repo commit args...
   local repo=$1 commit=$2; shift 2
   git_at "https://github.com/vinceliuice/$repo" "$SRC/icons/$repo" "$commit"
-  (cd "$SRC/icons/$repo" && ./install.sh -d "$ICONS" "$@" >/dev/null 2>&1)
+  local log; log=$(mktemp)
+  (cd "$SRC/icons/$repo" && ./install.sh -d "$ICONS" "$@" >"$log" 2>&1) || { echo "$repo install failed:"; tail -20 "$log"; exit 1; }
+  rm -f "$log"
 }
 theme WhiteSur-icon-theme    73d8040da51a9ed74e47c7366e7e9ff437601a5c -t default purple orange green grey
 theme Colloid-icon-theme     ceac6608ecd0e40025cbc2ebbd32bf0e0f4ebc6a -t default purple orange green teal grey
