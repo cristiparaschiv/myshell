@@ -88,7 +88,7 @@ PanelWindow {
             { text: "Lock Screen", action: () => bar.lockRequested() },
             { separator: true },
         ].concat(bar.canSleep ? [
-            { text: "Sleep", action: () => Quickshell.execDetached(["systemctl", "suspend"]) },
+            { text: "Sleep", action: () => Quickshell.execDetached(["/usr/libexec/myshell/myshell-sleep"]) },
         ] : []).concat([
             { text: "Restart…", action: () => Quickshell.execDetached(["systemctl", "reboot"]) },
             { text: "Shut Down…", action: () => Quickshell.execDetached(["systemctl", "poweroff"]) },

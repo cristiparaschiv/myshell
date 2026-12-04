@@ -1,0 +1,56 @@
+#!/bin/sh
+# myshell: the NVIDIA driver (package myshell-nvidia).
+#   myshell-nvidia-setup auto     from the installer: install it if this machine has an
+#                                 NVIDIA GPU the driver supports and Secure Boot is off
+#   sudo myshell-nvidia-setup     by hand: install it; with Secure Boot on, also enroll the
+#                                 key the driver is signed with (asks for a one-time
+#                                 password, which you type once more at the next start)
+set -eu
+sb_state() {   # on | off | unknown
+  [ -d /sys/class ] || { echo unknown; return; }       # /sys not mounted (chroot)
+  [ -d /sys/firmware/efi ] || { echo off; return; }    # BIOS boot: no Secure Boot
+  f=$(ls /sys/firmware/efi/efivars/SecureBoot-* 2>/dev/null | head -1)
+  [ -n "$f" ] || { echo unknown; return; }
+  [ "$(od -An -j4 -N1 -tu1 "$f" | tr -d ' ')" = 1 ] && echo on || echo off
+}
+has_nvidia() { lspci -n 2>/dev/null | grep -qE ' 03(00|02): 10de:'; }
+supported() {  # nvidia-detect recommends the driver Debian ships (550)
+  apt-get install -y -q --no-install-recommends nvidia-detect >/dev/null 2>&1 || return 1
+  nvidia-detect 2>/dev/null | grep -qE '^[[:space:]]+nvidia-driver$'
+}
+install_driver() {
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends myshell-nvidia
+}
+
+case "${1:-}" in
+  auto)
+    has_nvidia || exit 0
+    supported || { echo "myshell-nvidia-setup: NVIDIA GPU not supported by Debian's driver; using nouveau"; exit 0; }
+    if [ "$(sb_state)" != off ]; then
+      echo "myshell-nvidia-setup: Secure Boot on (or unknown): run 'sudo myshell-nvidia-setup' after installing"
+      exit 0
+    fi
+    install_driver ;;
+  "")
+    [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
+    has_nvidia || { echo "No NVIDIA graphics found."; exit 1; }
+    supported || echo "Warning: nvidia-detect doesn't list this GPU for Debian's driver (550); installing anyway." >&2
+    install_driver
+    if [ "$(sb_state)" = on ]; then
+      key=/var/lib/dkms/mok.pub
+      [ -f "$key" ] || dkms generate_mok >/dev/null
+      if mokutil --test-key "$key" 2>&1 | grep -q 'already enrolled'; then
+        echo "The driver's signing key is already enrolled."
+      else
+        echo
+        echo "Secure Boot is on: the driver only loads once its signing key is enrolled."
+        echo "Choose a one-time password now (it's only used once, at the next start)."
+        mokutil --import "$key"
+        echo
+        echo "Restart. A blue 'MOK management' screen appears: choose Enroll MOK -> Continue"
+        echo "-> Yes, type the password, then Reboot."
+      fi
+    fi
+    echo "Done. Restart to use the NVIDIA driver." ;;
+  *) echo "usage: myshell-nvidia-setup [auto]" >&2; exit 2 ;;
+esac

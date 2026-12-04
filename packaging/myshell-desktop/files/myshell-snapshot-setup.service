@@ -1,0 +1,14 @@
+[Unit]
+Description=myshell: system snapshots (Timeshift) - setup and first snapshot
+After=multi-user.target
+ConditionPathExists=!/var/lib/myshell/last-snapshot
+ConditionVirtualization=!container
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/myshell/myshell-snapshot setup
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

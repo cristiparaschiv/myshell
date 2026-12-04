@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+[ "$1" = configure ] || exit 0
+for u in nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service; do
+  systemctl enable "$u" >/dev/null 2>&1 || true
+done
+# The modprobe options must be in the initramfs (nvidia-drm loads early).
+dpkg-trigger --no-await update-initramfs 2>/dev/null || true
+exit 0

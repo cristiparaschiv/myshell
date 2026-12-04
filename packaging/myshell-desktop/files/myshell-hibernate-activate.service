@@ -1,0 +1,12 @@
+[Unit]
+Description=myshell: sleep then hibernate, when this boot can resume
+After=local-fs.target swap.target
+Before=systemd-logind.service
+ConditionVirtualization=!container
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/myshell/myshell-hibernate activate
+
+[Install]
+WantedBy=multi-user.target

@@ -57,7 +57,7 @@ Scope {
         enabled: UPower.onBattery && root.canSleep && root.suspendAfter > 0
         timeout: Math.max(1, root.suspendAfter)
         respectInhibitors: true
-        onIsIdleChanged: if (isIdle) Quickshell.execDetached(["systemctl", "suspend"])
+        onIsIdleChanged: if (isIdle) Quickshell.execDetached(["/usr/libexec/myshell/myshell-sleep"])
     }
 
     // ---- logind: lock before sleep, lock-session ---------------------------

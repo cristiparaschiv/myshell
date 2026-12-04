@@ -33,6 +33,7 @@ for d in settings apps shortcuts welcome; do
   install -Dm644 "$ROOT/config/myshell-$d.desktop" "$st/usr/share/applications/myshell-$d.desktop"
 done
 install -Dm755 "$ROOT/config/myshell-sysconfig" "$st/usr/libexec/myshell/myshell-sysconfig"
+install -Dm755 "$ROOT/config/myshell-sleep" "$st/usr/libexec/myshell/myshell-sleep"
 install -Dm644 "$ROOT/config/org.myshell.sysconfig.policy" "$st/usr/share/polkit-1/actions/org.myshell.sysconfig.policy"
 find "$st/usr/share" -type d -exec chmod 755 {} +; find "$st/usr/share" -type f -exec chmod 644 {} +
 mkdeb "$st" myshell-shell "$V" all "the myshell desktop shell (bar, dock, launcher, lock screen, Settings)" \
@@ -91,6 +92,18 @@ install -Dm644 "$PKG/files/myshell-flatpak-setup.service" "$st/usr/lib/systemd/s
 install -Dm644 "$PKG/files/networkmanager.conf" "$st/etc/NetworkManager/conf.d/10-myshell.conf"
 install -Dm644 "$PKG/files/zram-generator.conf" "$st/etc/systemd/zram-generator.conf"
 install -Dm644 "$PKG/files/auto-upgrades.conf" "$st/etc/apt/apt.conf.d/52myshell-auto-upgrades"
+# sleep -> hibernate, system snapshots, NVIDIA
+L="$st/usr/libexec/myshell"; U="$st/usr/lib/systemd/system"
+install -Dm755 "$PKG/files/myshell-hibernate" "$L/myshell-hibernate"
+install -Dm644 "$PKG/files/myshell-hibernate-prepare.service" "$U/myshell-hibernate-prepare.service"
+install -Dm644 "$PKG/files/myshell-hibernate-activate.service" "$U/myshell-hibernate-activate.service"
+install -Dm644 "$PKG/files/sleep.conf" "$st/etc/systemd/sleep.conf.d/50-myshell.conf"
+install -Dm644 "$PKG/files/default-hibernate" "$st/etc/default/myshell-hibernate"
+install -Dm755 "$PKG/files/myshell-snapshot" "$L/myshell-snapshot"
+install -Dm644 "$PKG/files/myshell-snapshot-setup.service" "$U/myshell-snapshot-setup.service"
+install -Dm644 "$PKG/files/apt-snapshot.conf" "$st/etc/apt/apt.conf.d/80myshell-snapshot"
+install -Dm644 "$PKG/files/default-snapshots" "$st/etc/default/myshell-snapshots"
+install -Dm755 "$PKG/files/myshell-nvidia-setup" "$st/usr/sbin/myshell-nvidia-setup"
 
 # IBM Plex (contrib) and Ubuntu (non-free) aren't in a default Debian install's
 # sources: offered when available, never required. Settings lists installed fonts only.
@@ -116,7 +129,14 @@ MAINT="$PKG" mkdeb "$st" myshell-desktop "$V" all "the myshell desktop: a ready-
    cups, cups-browsed, ipp-usb, system-config-printer, flatpak, packagekit, xdg-utils, inotify-tools,
    isenkram-cli, pciutils, samba, wsdd2, acl, smbclient, ufw, unattended-upgrades,
    fwupd, systemd-zram-generator, btop, lazygit, fzf, ripgrep, bat, eza, zoxide, fd-find, hunspell-en-us,
-   deja-dup, restic, poppler-utils, file" \
+   deja-dup, restic, poppler-utils, file,
+   myshell-hardware (>= $MYSHELL_VERSION),
+   wpasupplicant, wireless-regdb, dnsmasq-base, pipewire-audio, bolt, switcheroo-control,
+   libavcodec61, mesa-va-drivers, mesa-vulkan-drivers, gstreamer1.0-plugins-good, gstreamer1.0-libav,
+   ntfs-3g, exfatprogs, dosfstools, 7zip, unrar | unrar-free,
+   fonts-liberation, fonts-crosextra-carlito, fonts-crosextra-caladea,
+   printer-driver-hpcups, printer-driver-gutenprint, printer-driver-brlaser, sane-airscan, simple-scan,
+   timeshift, mokutil" \
   "Everything the myshell desktop needs, configured: login and lock screen, boot splash," \
   "apps and file associations, printing, sharing, firewall, automatic updates."
 rm -rf "$st"

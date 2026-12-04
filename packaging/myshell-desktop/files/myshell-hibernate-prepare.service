@@ -1,0 +1,12 @@
+[Unit]
+Description=myshell: disk swap and resume setup for hibernation
+After=local-fs.target swap.target
+ConditionVirtualization=!container
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/myshell/myshell-hibernate prepare
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

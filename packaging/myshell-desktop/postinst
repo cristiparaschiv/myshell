@@ -80,9 +80,15 @@ fi
 
 # ---- services ------------------------------------------------------------------------
 for u in power-profiles-daemon.service fwupd-refresh.timer unattended-upgrades.service \
-         smbd.service wsdd2.service avahi-daemon.service myshell-flatpak-setup.service; do
+         smbd.service wsdd2.service avahi-daemon.service myshell-flatpak-setup.service \
+         myshell-hibernate-prepare.service myshell-hibernate-activate.service \
+         myshell-snapshot-setup.service; do
   systemctl enable "$u" >/dev/null 2>&1 || true
 done
+# Upgrades on a running system: set up hibernation now (active after the next restart).
+if ! ischroot 2>/dev/null && [ -d /run/systemd/system ]; then
+  systemctl start --no-block myshell-hibernate-prepare.service >/dev/null 2>&1 || true
+fi
 
 # ---- terminal: prompt + history for bash ------------------------------------------------
 grep -q 'myshell/bash-prompt.sh' /etc/bash.bashrc || \

@@ -336,7 +336,7 @@ ShellRoot {
             { name: "Log Out", danger: true, keywords: "logout sign out exit", icon: "logout", run: () => niriService.quit() },
             { name: "Restart", danger: true, keywords: "reboot", icon: "restart_alt", run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
             { name: "Shut Down", danger: true, keywords: "power off poweroff halt", icon: "power_settings_new", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) },
-        ].concat(power.canSleep ? [{ name: "Sleep", keywords: "suspend", icon: "bedtime", run: () => Quickshell.execDetached(["systemctl", "suspend"]) }] : [])
+        ].concat(power.canSleep ? [{ name: "Sleep", keywords: "suspend", icon: "bedtime", run: () => Quickshell.execDetached(["/usr/libexec/myshell/myshell-sleep"]) }] : [])
         .concat([
             { name: "Night Light", keywords: "night shift warm blue light", icon: "nights_stay", state: settingsService.nightLight ? "On" : "Off",
               hint: "Toggle", run: () => settingsService.nightLight = !settingsService.nightLight },

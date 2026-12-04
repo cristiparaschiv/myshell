@@ -1,0 +1,7 @@
+# myshell system snapshots (Timeshift), taken before software changes.
+#   SNAPSHOTS  yes or no
+#   KEEP       how many to keep
+#   EVERY      hours: at most one snapshot per this many hours
+SNAPSHOTS=yes
+KEEP=5
+EVERY=6

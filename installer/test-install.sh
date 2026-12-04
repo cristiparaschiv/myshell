@@ -32,6 +32,13 @@ r() { if sh -c "$2" >/dev/null 2>&1; then echo "CHECK ok   $1"; else echo "CHECK
   r "repo verifies with release key" "apt-get update 2>&1 | grep -q cristiparaschiv.github.io && ! apt-get update 2>&1 | grep -qE '^(W|E):'"
   r "automatic updates include us"  "grep -q origin=myshell /etc/apt/apt.conf.d/52myshell-auto-upgrades"
   r "user can sudo"               "id -nG tester | grep -qw sudo"
+  r "Wi-Fi, Bluetooth audio, video" "dpkg -s wpasupplicant libspa-0.2-bluetooth libavcodec61 mesa-va-drivers | grep -q 'Status: install ok installed'"
+  r "hardware support + microcode"  "dpkg -s myshell-hardware intel-microcode | grep -q 'Status: install ok installed'"
+  r "USB drives (NTFS, exFAT)"      "command -v ntfs-3g && command -v mkfs.exfat"
+  r "NVIDIA package installable"    "apt-get install -s -q myshell-nvidia"
+  r "no NVIDIA here, none installed" "! dpkg -s myshell-nvidia"
+  r "snapshots: apt hook + setup"   "[ -f /etc/apt/apt.conf.d/80myshell-snapshot ] && systemctl is-enabled myshell-snapshot-setup"
+  r "hibernate: off in a VM"        "/usr/libexec/myshell/myshell-hibernate status | grep -q 'virtual machine' && [ ! -e /etc/systemd/logind.conf.d/50-myshell-hibernate.conf ]"
   r "no failed units"             "[ -z \"\$(systemctl --failed --no-legend --plain | grep -v ci-report)\" ]"
   systemctl --failed --no-legend --plain | sed 's/^/  failed: /'
   echo "=== end of report"

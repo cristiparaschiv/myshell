@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 if [ "$1" = remove ]; then
-  systemctl disable myshell-flatpak-setup.service >/dev/null 2>&1 || true
+  systemctl disable myshell-flatpak-setup.service myshell-hibernate-prepare.service \
+    myshell-hibernate-activate.service myshell-snapshot-setup.service >/dev/null 2>&1 || true
+  # Lid closed -> plain suspend again. (The swap file and resume line stay: harmless.)
+  rm -f /etc/systemd/logind.conf.d/50-myshell-hibernate.conf /var/lib/myshell/hibernate-ready
 fi
 exit 0

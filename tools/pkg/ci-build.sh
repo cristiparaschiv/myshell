@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # CI: build packages, skipping any the published repo already has at the same version
 # (niri, Quickshell and the icon themes only change when versions.env is bumped).
-#   ci-build.sh arch   niri, quickshell, xwayland-satellite for this machine's architecture
+#   ci-build.sh arch   niri, quickshell, xwayland-satellite, myshell-hardware, myshell-nvidia
+#                      for this machine's architecture
 #   ci-build.sh all    myshell-shell, myshell-desktop, myshell-archive-keyring, icon themes
 # MYSHELL_REPO_URI: the published repo to compare against.
 set -euo pipefail
@@ -28,7 +29,8 @@ for role in "$@"; do
     arch)
       build niri niri "$NIRI_VERSION-$NIRI_REV" "$ARCH"
       build xwayland-satellite xwayland-satellite "$XWS_VERSION-$XWS_REV" "$ARCH"
-      build quickshell quickshell "$QS_VERSION-$QS_REV" "$ARCH" ;;
+      build quickshell quickshell "$QS_VERSION-$QS_REV" "$ARCH"
+      bash build-hw.sh ;;                 # timestamped, like myshell-desktop: always built
     all)
       # myshell-desktop's niri config is generated from niri's default config.
       [ -d "$SRC/niri" ] || git clone -q --depth 1 --branch "v$NIRI_VERSION" https://github.com/YaLTeR/niri "$SRC/niri"

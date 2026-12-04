@@ -1,0 +1,3 @@
+# myshell hibernation: auto (on where it works) or no.
+# After changing it: sudo /usr/libexec/myshell/myshell-hibernate prepare, then restart.
+HIBERNATE=auto

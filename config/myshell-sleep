@@ -1,0 +1,4 @@
+#!/bin/sh
+# Sleep: suspend, and hibernate after a while where myshell-hibernate turned that on.
+[ -e /var/lib/myshell/hibernate-ready ] && exec systemctl suspend-then-hibernate
+exec systemctl suspend
